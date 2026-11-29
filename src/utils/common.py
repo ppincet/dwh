@@ -8,6 +8,8 @@ from pathlib import Path
 import contextvars
 import logging
 import json
+import re
+
 #region session
 session_container = contextvars.ContextVar('session_container', default=None)
 SESSION_HISTORY = []
@@ -102,8 +104,7 @@ def flush_all_sessions_to_storage():
     try:
         flush_log_db(prepared)
     except Exception as db_error:
-        print(db_error)
-        db_msg = str(db_error)
+        db_msg_bucket = parse_odbc_error(db_error)
         db_failed = True
         
     try:
@@ -120,21 +121,14 @@ def flush_all_sessions_to_storage():
                     "timestamp": log["timestamp"],
                 }
             )
-        
-        print('before db_failed')
         if db_failed:
-            print('db failed')
-            try:
-                print('prepared[0]')
-                print(f'{prepared[0]}')
-                first_session_id = prepared[0].get("session_id", "") if prepared else ""
-                print('after session')
-            except Exception as e:
-                print(e)
-            print(f'first session id: {first_session_id}')
+            print(f'bucket:{db_msg_bucket}')
+            sessions = prepared.get("sessions") or []
+            first_session_id = sessions[0][0] if sessions else None
+
             audit_logger.log(
                     level=getattr(logging, EXCEPTION, logging.INFO),
-                    msg='database is unreachable',
+                    msg=f'database is unreachable: ',
                     extra={
                         "session_id": first_session_id,
                         "parent_session_id": None,
@@ -238,6 +232,28 @@ def add_metric(session: dict, step_name: str, metric: dict, level: str = "FINEST
 
 #endregion
 #region tutti
+def parse_odbc_error(exc: BaseException) -> dict[str, str | None]:
+    sqlstate = exc.args[0] if len(exc.args) > 0 else None
+    raw_message = exc.args[1] if len(exc.args) > 1 else str(exc)
+    driver_match = re.search(r"\[[^\]]+\]\[([^\]]+)\]", raw_message)
+    ssl_match = re.search(r"\[error:([^\]]+)\]", raw_message)
+    native_code_match = re.search(r"\((-?\d+)\)\s*\([^)]+\)\s*$", raw_message)
+    odbc_func_match = re.search(r"\(([A-Za-z0-9_]+)\)\s*$", raw_message)
+    ssl_detail = None
+    if ssl_match:
+        parts = ssl_match.group(1).split(":")
+        ssl_detail = parts[-1].strip() if parts else ssl_match.group(1)
+
+    return {
+        "sqlstate": str(sqlstate) if sqlstate is not None else None,
+        "driver": driver_match.group(1) if driver_match else None,
+        "ssl_error": ssl_match.group(1) if ssl_match else None,
+        "ssl_reason": ssl_detail,
+        "native_code": native_code_match.group(1) if native_code_match else None,
+        "odbc_function": odbc_func_match.group(1) if odbc_func_match else None,
+        "raw_message": raw_message,
+    }
+
 def get_refs(area: str):
     df = pd.read_excel(f'{META_DIR}/vcb_v1.xlsx', 
         sheet_name='meta',

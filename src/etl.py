@@ -56,7 +56,7 @@ def custom(
             args[k] = v
     process.perform_command(module, method, args)
     
-@app.command()
+@app.command('manage-refs')
 def mrefs(
     src_type: Literal["odinass", "lsf"] = typer.Option(
         "odinass",
@@ -91,7 +91,7 @@ def mrefs(
         )
 
 ):
-    pass
+    print('inside')
 @app.command()
 def init(
     log_type: str = typer.Option(
