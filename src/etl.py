@@ -10,6 +10,12 @@ app = typer.Typer(
     help="CLI Engine ", add_completion=False
 )
 
+def parse_ref_list(value: str) -> list[int]:
+    try:
+        return [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError:
+        raise typer.BadParameter('comma separated list of numbers is expected')
+
 @app.command()
 def manual(period: str = typer.Option(
         "--period",
@@ -66,9 +72,10 @@ def mrefs(
         help='source type. values: odinass, lsf'
     ),
     ref_list: Optional[str] = typer.Option(
-        None,
+        ...,
         "--ref-list",
-        help = "Comma-separated list of references (e.g. 15,35,90)",
+        # callback=parse_ref_list,
+        help = "Comma-separated list of numbers (e.g. 15,35,90 like _Reference35 in odinass)",
     ),
     view_list: Optional[str] = typer.Option(
         None,
@@ -90,10 +97,23 @@ def mrefs(
             "--ref-only",
             "--view-only",
             help="init mode (both, refs, view)"
-        )
-
+        ),
+    action: str = typer.Option(
+        ...,
+        "--update",
+        "--create",
+        help="action - create or update"
+    ),
 ):
     print('inside')
+    print(src_type)
+    print(ref_list)
+    print(action)
+
+    if src_type == 'odinass':
+        parse_ref_list(ref_list)
+        print('check numbers')
+         
 @app.command()
 def init(
     log_type: str = typer.Option(
