@@ -32,7 +32,9 @@ def daily(log_type: Optional[str] = typer.Option(
     ):
         # process.check_etl_bot()
         # return
-        process.start_etl(log_type)
+        # process.upload_docs()
+         process.get_fact_table('20260101-20261130')
+        # process.start_etl(log_type)
 
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def custom(

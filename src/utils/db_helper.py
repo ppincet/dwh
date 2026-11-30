@@ -541,17 +541,21 @@ def upload_docs(p_from: str, p_to: str) -> None:
     # 2do - create table & view upon metadata
     #
     session = session_container.get()
+    print(f'session:{session}')
+    print(f'{p_from}, {p_to}')
     try:
         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
             dst_cursor.fast_executemany = True
             create_t_accs(src_cursor)
             for doc in get_docs(session):
-                add_log(session, 'upd docs', f'Z{doc.upper()}', FINEST)
+                
+                # add_log(session, 'upd docs', f'Z{doc.upper()}', FINEST)
                 stmnts = get_sql_statements(f'{doc}.sql')
                 rows = src_cursor.execute(stmnts[0],(p_from, p_to))
                 dst_cursor.execute(f'truncate table Z{doc.upper()}')
                 for chunk in get_data_chunks(rows):
-                    add_log(session, 'upd docs', 'next chunk', FINEST)
+                    print('next chunk')
+                    # add_log(session, 'upd docs', 'next chunk', FINEST)
                     dst_cursor.executemany(stmnts[1],chunk)
     except Exception as e:
         add_log(session, 'upd docs', e, EXCEPTION)

@@ -102,6 +102,7 @@ def do_init(content: dict[str, str], aliases_only: bool) -> None:
 def perform_command(module_name: str, command: str, args: dict[str, str]) -> None:
     method = getattr(importlib.import_module(module_name), command, **args)
     if callable(method): method(**args)
+@process_task()
 def upload_docs() -> None:
     """uploads all documents. uses get_rolling_window_standard.
 
@@ -110,7 +111,9 @@ def upload_docs() -> None:
         Returns:
             None.
     """
-    db_helper.upload_docs(*common.get_rolling_window_standard(True))
+    session = session_container.get()
+    db_helper.upload_docs('40260101', '40261130')
+    # db_helper.upload_docs(*common.get_rolling_window_standard(True))
 @process_task()
 def create_lsf_ref(content: Dict[str, Optional[str]]) -> None:
     session = session_container.get()
