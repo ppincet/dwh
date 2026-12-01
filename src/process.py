@@ -15,12 +15,13 @@ import json
 def perform_global():
     try:
         session = session_container.get()
-        common.add_log(session, 'global','start', INFO)
-        db_helper.backup_subkonto()
-        # content = common.get_refs('B:C') # odinass
-        # create_refs(content, False, False, session)
-        # todo lsf region
-        common.add_log(session, 'global', 'finish', INFO)
+        # common.add_log(session, 'global','start', INFO)
+        # db_helper.backup_subkonto()
+        # # content = common.get_refs('B:C') # odinass
+        # # create_refs(content, False, False, session)
+        # # todo lsf region
+        # common.add_log(session, 'global', 'finish', INFO)
+        print(f'{common.get_rolling_window('lsf')}')
     except Exception as e:
         common.add_log(session, 'global', e, EXCEPTION)
         raise

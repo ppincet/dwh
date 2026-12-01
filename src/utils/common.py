@@ -306,26 +306,27 @@ def get_rolling_window(
     window_name: str, 
     config_file: str | Path = f'{CONFIG_DIR}/rolling_windows.json'
 ) -> tuple[datetime.datetime, datetime.datetime]:
+    print(f'conf dir: {CONFIG_DIR}')
     with Path(config_file).open('r', encoding='utf-8') as f:
         config = json.load(f)
-    window_data = next((w for w in config.get("windows", []) if w["name"] == window_name), None)
-    months_back = window_data["months back"]
-    days_ago = window_data["days ago"]
-    is_odinass = (window_name == "odinass")
-    today = datetime.date.today()
-    year = today.year
-    month = today.month - months_back
-    while month <= 0:
-        month += 12
-        year -= 1
-    start_date = datetime.datetime(year, month, 1, 0, 0, 0)
-    target_end_date = today - datetime.timedelta(days=days_ago)
-    exclusive_end_date = target_end_date + datetime.timedelta(days=1)
-    end_date = datetime.datetime.combine(exclusive_end_date, datetime.time.min)
-    if is_odinass:
-        start_date = start_date.replace(year=start_date.year + 2000)
-        end_date = end_date.replace(year=end_date.year + 2000)
-    return start_date, end_date
+        window_data = next((w for w in config.get("windows", []) if w["name"] == window_name), None)
+        months_back = window_data["months back"]
+        days_ago = window_data["days ago"]
+        is_odinass = (window_name == "odinass")
+        today = datetime.date.today()
+        year = today.year
+        month = today.month - months_back
+        while month <= 0:
+            month += 12
+            year -= 1
+        start_date = datetime.datetime(year, month, 1, 0, 0, 0)
+        target_end_date = today - datetime.timedelta(days=days_ago)
+        exclusive_end_date = target_end_date + datetime.timedelta(days=1)
+        end_date = datetime.datetime.combine(exclusive_end_date, datetime.time.min)
+        if is_odinass:
+            start_date = start_date.replace(year=start_date.year + 2000)
+            end_date = end_date.replace(year=end_date.year + 2000)
+        return start_date, end_date
 
 def get_rolling_window_standard(is_odinass: bool, delta: int = 1) -> tuple[datetime.datetime, datetime.datetime]:
     """returns back a tuple with 1st day at midnight of prev month & current day at the end of day for odinass
@@ -362,77 +363,4 @@ def convert_hex_to_bytes(val: str) -> bytes:
     if val_str.startswith('0x') or val_str.startswith('0X'):
         val_str = val_str[2:]
     return bytes.fromhex(val_str)
-#endregion
-
-#region UFO (ai detected)
-import csv
-import re
-
-def determine_level(code):
-    if not code:
-        return 1
-    clean_code = code.strip('.')
-    if not clean_code:
-        return 1
-    return clean_code.count('.') + 1
-
-def generate_hex_id(index):
-    hex_str = format(index + 1, 'X').zfill(32)
-    return f"0x{hex_str}"
-
-def process_source_file(input_filename, output_filename):
-    rows = []
-    stack = {}
-    
-    try:
-        with open(input_filename, 'r', encoding='utf-8') as f:
-            lines = f.readlines()
-    except FileNotFoundError as fnf:
-        print(f"exception: {fnf}")
-        return
-
-    raw_data = []
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
-
-        parts = line.split(maxsplit=1)
-        
-        if len(parts) == 2 and (re.match(r'^\d+(\.\d+)*\.?$', parts[0]) or parts[0].replace('.', '').isdigit()):
-            code = parts[0]
-            name = parts[1].strip('"')
-        else:
-            code = ""
-            name = line.strip('"')
-            
-        level = determine_level(code)
-        raw_data.append((code, name, level))
-
-   
-    for idx, (code, name, level) in enumerate(raw_data):
-        row_id = generate_hex_id(idx)
-        
-
-        parent_id = "NULL"
-        if level > 1:
-       
-            for l in range(level - 1, 0, -1):
-                if l in stack:
-                    parent_id = stack[l]
-                    break
-        
-        stack[level] = row_id
-    
-        for l in list(stack.keys()):
-            if l > level:
-                del stack[l]
-                
-        rows.append([row_id, parent_id, code, name])
-
-   
-    with open(output_filename, mode="w", newline="", encoding="utf-8-sig") as f:
-        writer = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
-        writer.writerow(["ID", "ParentID", "Code", "Name"])
-        writer.writerows(rows)
 #endregion
