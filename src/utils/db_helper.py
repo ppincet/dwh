@@ -17,7 +17,7 @@ from utils.infra import run_bcp_import, get_object_size_mb, run_bcp_bin
 
 BATCH_SIZE = settings.BATCH_SIZE
 TASK_1S_NAME = '1S FACT'
-
+SHARE_PATH = settings.SHARE_PATH
 #region db core
 cp_struct = {
     "task_name": None,
@@ -346,39 +346,54 @@ def update_checkpoint(dst_cursor : pyodbc.Cursor,  cp: dict) -> None:
                         cp['task_name']
                         ))
 #endregion
-#region odinass
+#region staging
+def upload_mgm_ref(ref_name: str):
+    print(ref_name)
+    with get_system_cursors(mode=2) as (_, dst_cursor):
+        dst_cursor.execute(f'truncate table {ref_name};')
+        dst_cursor.commit()
+        run_bcp_import(
+            csv_filepath=f'{SHARE_PATH}/{ref_name}.CSV',
+            table_name=ref_name,
+            delimiter=';',
+            headers=True)
 def backup_subkonto():
-    print(f'inside subkonto:{META_DIR}')
     run_bcp_bin(
         file_path = f'{META_DIR}/subkonto.bin',
         sql_statement = f"SELECT [ID], [Z_TYPE], [Z_REF] FROM ZSUBKONTO ORDER BY [ID] ASC",
         batch_size = 150000,
         mode = "out")
-
 def restore_subkonto():
     with get_system_cursors(mode = 2) as (_, dst_cursor):
-        dst_cursor.execute('truncate table ZSUBKONTO')
-        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO DISABLE;")
-        #bcp part
-        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO REBUILD;")
-        cursor.execute(f"DBCC CHECKIDENT ('ZSUBKONTO', RESEED);")
-        cursor.execute(f"UPDATE STATISTICS ZSUBKONTO;")
-
-def update_ref(ref_name: str, statements: dict[str,str], session: dict) -> None:
+        dst_cursor.execute('truncate table ZSUBKONTO1')
+        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO1 DISABLE;")
+        run_bcp_bin(
+            file_path = f'{META_DIR}/subkonto.bin',
+            table_name ='ZSUBKONTO1',
+            batch_size = 150000,
+            mode = "in")
+        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO1 REBUILD;")
+        dst_cursor.execute(f"DBCC CHECKIDENT ('ZSUBKONTO1', RESEED);")
+        dst_cursor.execute(f"UPDATE STATISTICS ZSUBKONTO1;")
+#endregion
+#region odinass
+def update_ref(ref_name: str, session: dict) -> None:
+    statements = create_schema(name, '', False)
     with get_system_cursors('src_1sb') as (src_cursor, dst_cursor):
         dst_cursor.execute(f'TRUNCATE TABLE ZSREF{ref_name}')
         src_cursor.execute(statements['sql_select'])
         for chunk in get_data_chunks(src_cursor, 5000):
             dst_cursor.executemany(statements['sql_insert'], chunk)
         dst_cursor.execute(f'''
-                    insert ZSUBKONTO (Z_TYPE, ZREF)
+                    insert ZSUBKONTO1 (Z_TYPE, ZREF)
                     select IDTREF, IDRREF from ZSREF{ref_name} s
                     where not exists (
-                        select 1 from ZSUBKONTO
+                        select 1 from ZSUBKONTO1
                         where s.IDTREF = Z_TYPE 
                             and s.IDRREF = Z_REF)
                 ''')
         if dst_cursor.rowcount:
+            print(f'new rows: {dst_cursor.rowcount}')
             add_log(session, 'update ref', f'ZSREF{ref_name} new rows: {dst_cursor.rowcount}')
 
 def create_view(dst_cursor: pyodbc.Cursor, statement: str) -> None:
@@ -394,11 +409,11 @@ def create_ref(name: str, view_name: str, aliases_only : bool, session: dict) ->
         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
             dst_cursor.execute(statements['sql_create'])
             create_view(dst_cursor, statements['sql_view_create'])
-            update_ref(name, statements, session)
+            update_ref(name, session)
     except Exception as e:
         raise
     
-
+#deprecated
 def update_ref_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
     try:
         statements = create_schema(ref_name, view_name, aliases_only)

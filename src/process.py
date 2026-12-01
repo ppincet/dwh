@@ -9,23 +9,38 @@ from utils.common import session_container, get_rolling_window,to_opt_str
 from utils.decorators import process_task, retry_srv, persist_audit_trail
 import json
 
+
 @persist_audit_trail
 @process_task('global')
 def perform_global():
     try:
         session = session_container.get()
         common.add_log(session, 'global','start', INFO)
-        print('before bu')
         db_helper.backup_subkonto()
         # content = common.get_refs('B:C') # odinass
         # create_refs(content, False, False, session)
         # todo lsf region
         common.add_log(session, 'global', 'finish', INFO)
     except Exception as e:
-        print(f'from global: {e}')
         common.add_log(session, 'global', e, EXCEPTION)
-        
-@process_task('create_refs')
+        raise
+
+@persist_audit_trail
+@process_task('update refs')
+def update_refs():
+    try:
+        session = session_container.get()
+        common.add_log(session, 'upd refs', 'start', INFO)
+        for ref in common.get_refs('D'):
+            db_helper.upload_mgm_ref(ref)
+        return
+        # for ref in common.get_refs('B:C').keys():
+        #    db_helper.update_ref(ref, session)
+        common.add_log(session, 'upd refs', 'finish', INFO)
+    except Exception as e:
+        print(e)
+        common.add_log(session, 'updrefs', e, EXCEPTION)
+@process_task('create refs')
 def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only: bool, session) -> None:
     try:
         common.add_log(session, 'refs/views creation', 'start common', INFO)
@@ -85,11 +100,12 @@ def start_etl(lg_lvl) -> None:
         common.add_log(session, 'start etl', 'enter etl')
         # result = upload_docs()
         # result = get_fact_table()
-        prepare_upload()
+        # prepare_upload()
         # upload_lsf_ft('2026-10-01 00:00:00', '2026-10-31 00:00:00')
-        prepare_group()
-        group_lsf('2026-10-01', '2026-10-31')
+        # prepare_group()
+        # group_lsf('2026-10-01', '2026-10-31')
         #result = check_updates()
+        
         common.add_log(session, 'done etl', 'done etl', SUCCESS)
     except Exception as e:
         common.add_log(session, 'start etl', 'etl failed', EXCEPTION)

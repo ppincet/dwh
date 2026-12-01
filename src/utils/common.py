@@ -254,11 +254,13 @@ def parse_odbc_error(exc: BaseException) -> dict[str, str | None]:
         "raw_message": raw_message,
     }
 
-def get_refs(area: str):
+def get_refs(area: str) -> list[str] | dict[str, str | None]:
     df = pd.read_excel(f'{META_DIR}/vcb_v1.xlsx', 
         sheet_name='meta',
         header=None,
         usecols=area)
+    if df.shape[1] == 1: 
+        return df.iloc[:, 0].dropna().tolist()
     return { key : to_opt_str(val) for key, val in df.itertuples(index=False) }
 def to_opt_str(val: object) -> str | None:
     if val is None or pd.isna(val):

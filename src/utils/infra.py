@@ -52,7 +52,7 @@ def run_bcp_bin(
         "-e", "./logs/bcp_error_rows.err",
         *extra_flags
     ] 
-    return
+    # return
     result = subprocess.run(
         cmd,
         stdout=subprocess.PIPE,  
@@ -75,21 +75,23 @@ def run_bcp_import(
     csv_filepath: str,
     table_name: str,
     delimiter: str = "\t",
+    headers: bool = False
 ):
-    
+    extra_args = ["-F", "2"] if headers else []
     cmd = [
         "bcp", table_name,
         "in", csv_filepath,
         "-c", 
         "-t", delimiter, 
-        "-r", "\n", # !!!!! \r\n for win 
+        "-r", "\r\n", # !!!!! \r\n for win 
         "-h", "TABLOCK",  
         "-S", settings.DST_SRV,  
         "-d", settings.DST_DB, 
         "-U", settings.DST_USR, 
         "-P", settings.DST_PWD,
         "-k",
-        "-e", "./logs/bcp_error_rows.err"
+        "-e", "./logs/bcp_error_rows.err",
+        *extra_args
     ]
 
     result = subprocess.run(
