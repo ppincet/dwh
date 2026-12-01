@@ -30,7 +30,7 @@ cp_struct = {
     "last_day" : None,
 }
 def add_tempdb_log(period: str, step: str, guid: str, cur: pyodbc.Cursor):
-    cur.execute(get_sql_statements('insert_tempdb_log.sql')[0], (guid, step, period))
+    cur.execute(get_sql_statements('insert_tempdb_log.sql', ';')[0], (guid, step, period))
 
 def get_conn_strings(): 
     params = {
@@ -108,7 +108,7 @@ def flush_log_db(logs: dict[list]):
         statements = get_sql_statements('logs.sql')
 
         
-def get_sql_statements(file_name: str, splitter:str = ';' ) -> None:
+def get_sql_statements(file_name: str, splitter:str = '---' ) -> None:
     filepath = f"{SRC_DIR}/sql_queries/{file_name}"
     with open(filepath, 'r', encoding='utf-8') as f:
         sql_script = f.read()
@@ -377,8 +377,8 @@ def restore_subkonto():
         dst_cursor.execute(f"UPDATE STATISTICS ZSUBKONTO1;")
 #endregion
 #region odinass
-def update_ref(ref_name: str, session: dict) -> None:
-    statements = create_schema(name, '', False)
+def upload_ref_os(ref_name: str, session: dict) -> None:
+    statements = create_schema(ref_name, '', False)
     with get_system_cursors('src_1sb') as (src_cursor, dst_cursor):
         dst_cursor.execute(f'TRUNCATE TABLE ZSREF{ref_name}')
         src_cursor.execute(statements['sql_select'])
@@ -397,66 +397,58 @@ def update_ref(ref_name: str, session: dict) -> None:
             add_log(session, 'update ref', f'ZSREF{ref_name} new rows: {dst_cursor.rowcount}')
 
 def create_view(dst_cursor: pyodbc.Cursor, statement: str) -> None:
-    try:
         execute_sql_script(dst_cursor, statement)
-    except Exception as e:
-        print(f'create view exception: {e}')
-        raise
-
 def create_ref(name: str, view_name: str, aliases_only : bool, session: dict) -> None:
-    try:
         statements = create_schema(name, view_name, aliases_only)
         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
             dst_cursor.execute(statements['sql_create'])
             create_view(dst_cursor, statements['sql_view_create'])
-            update_ref(name, session)
-    except Exception as e:
-        raise
+            upload_ref_os(name, session)
     
 #deprecated
-def update_ref_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
-    try:
-        statements = create_schema(ref_name, view_name, aliases_only)
-        with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
-            update_ref(src_cursor, dst_cursor, ref_name, statements, session)
-    except Exception as e:
-        print(f'update ref standalone exception: {e}')
-        raise
-def create_view_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
-    try:
-        statements = create_schema(ref_name, view_name, aliases_only)
-        with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
-            create_view(dst_cursor, statements['sql_view_create'])
-    except Exception as e:
-        print(f'create view standalone exception: {e}')
-        raise
-
-def read_csv_chunks(file_path, chunk_size=200):
-    with open(file_path, mode='r', encoding='utf-8') as f:
-        reader = csv.DictReader(f, delimiter=';')
-        chunk = []
+# def update_ref_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
+#     try:
+#         statements = create_schema(ref_name, view_name, aliases_only)
+#         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
+#             update_ref(src_cursor, dst_cursor, ref_name, statements, session)
+#     except Exception as e:
+#         print(f'update ref standalone exception: {e}')
+#         raise
+# def create_view_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
+#     try:
+#         statements = create_schema(ref_name, view_name, aliases_only)
+#         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
+#             create_view(dst_cursor, statements['sql_view_create'])
+#     except Exception as e:
+#         print(f'create view standalone exception: {e}')
+#         raise
+#deprecated
+# def read_csv_chunks(file_path, chunk_size=200):
+#     with open(file_path, mode='r', encoding='utf-8') as f:
+#         reader = csv.DictReader(f, delimiter=';')
+#         chunk = []
         
-        for row in reader:
-            processed_row = {
-                'ZREF': convert_hex_to_bytes(row.get('ZREF')),
-                'ZSYN': row.get('ZSYN'),
-                'ZDESCR': row.get('ZDESCR')
-            }
-            chunk.append(processed_row)
-            if len(chunk) == chunk_size:
-                yield chunk
-                chunk = []
-        if chunk:
-            yield chunk
+#         for row in reader:
+#             processed_row = {
+#                 'ZREF': convert_hex_to_bytes(row.get('ZREF')),
+#                 'ZSYN': row.get('ZSYN'),
+#                 'ZDESCR': row.get('ZDESCR')
+#             }
+#             chunk.append(processed_row)
+#             if len(chunk) == chunk_size:
+#                 yield chunk
+#                 chunk = []
+#         if chunk:
+#             yield chunk
 
-    metadata = MetaData()
-    zenum_table = Table('ZENUM', metadata, autoload_with=engine)
-    try:
-        with engine.begin() as connection:
-            for chunk in read_csv_chunks('./enums.csv', chunk_size=200):
-                connection.execute(zenum_table.insert(), chunk)
-    except Exception as e:
-        print(f"Exception: {e}")
+#     metadata = MetaData()
+#     zenum_table = Table('ZENUM', metadata, autoload_with=engine)
+#     try:
+#         with engine.begin() as connection:
+#             for chunk in read_csv_chunks('./enums.csv', chunk_size=200):
+#                 connection.execute(zenum_table.insert(), chunk)
+#     except Exception as e:
+#         print(f"Exception: {e}")
 
 # wo nolock (pagination)
 def get_fact_table(period_from :str, period_to :str ) -> None:
@@ -508,9 +500,7 @@ def get_fact_table(period_from :str, period_to :str ) -> None:
                 upd_cp['status'] ='SUCCESS'
                 update_checkpoint(dst_cursor, upd_cp)
                 break
-            
-
-            
+                        
             dst_cursor.executemany(get_sql_statements('insert_fact_table.sql')[0], 
                                 [row[:-3] for row in rows])
             add_metric(session, 
@@ -535,20 +525,17 @@ def get_fact_table(period_from :str, period_to :str ) -> None:
         dst_cursor.execute('drop table if exists ZFACT')
         dst_cursor.execute(get_sql_statements('insert_fact_table_bw.sql')[0])
 
-def get_docs(session: dict) -> list:
+def get_docs() -> list:
     result = []
-    try:
-        with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
-            dst_cursor.execute('select ZENTITY from ZENTITY where ZTYPE = 1')
-            for (row,) in dst_cursor.fetchall():
-                result.append(row)
-        return result    
-    except Exception as e:
-        print(f'exception in get docs: {e}')
-        raise
+    with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
+        dst_cursor.execute('select ZENTITY from ZENTITY where ZTYPE = 1')
+        for (row,) in dst_cursor.fetchall():
+            result.append(row)
+    return result    
+    
 def create_t_accs(create_cursor: pyodbc.Cursor) -> None:
-    create_cursor.execute(get_sql_statements('create_t_accs.sql')[0])
-    create_cursor.execute(get_sql_statements('create_t_accs.sql')[1])
+    create_cursor.execute(get_sql_statements('create_t_accs.sql',';')[0])
+    create_cursor.execute(get_sql_statements('create_t_accs.sql', ';')[1])
                 
 def upload_docs(p_from: str, p_to: str) -> None:
     #
@@ -556,29 +543,19 @@ def upload_docs(p_from: str, p_to: str) -> None:
     # 2do - create table & view upon metadata
     #
     session = session_container.get()
-    print(f'session:{session}')
-    print(f'{p_from}, {p_to}')
-    try:
-        with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
-            dst_cursor.fast_executemany = True
-            create_t_accs(src_cursor)
-            for doc in get_docs(session):
-                
-                # add_log(session, 'upd docs', f'Z{doc.upper()}', FINEST)
-                stmnts = get_sql_statements(f'{doc}.sql')
-                rows = src_cursor.execute(stmnts[0],(p_from, p_to))
-                dst_cursor.execute(f'truncate table Z{doc.upper()}')
-                for chunk in get_data_chunks(rows):
-                    print('next chunk')
-                    # add_log(session, 'upd docs', 'next chunk', FINEST)
-                    dst_cursor.executemany(stmnts[1],chunk)
-    except Exception as e:
-        add_log(session, 'upd docs', e, EXCEPTION)
-        raise
-    
+    with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
+        dst_cursor.fast_executemany = True
+        create_t_accs(src_cursor)
+        for doc in get_docs():
+            stmnts = get_sql_statements(f'{doc}.sql')
+            rows = src_cursor.execute(stmnts[0],(p_from, p_to))
+            dst_cursor.execute(f'truncate table Z{doc.upper()}')
+            for chunk in get_data_chunks(rows):
+                dst_cursor.executemany(stmnts[1],chunk)
+            add_log(session, 'upload docs', f'Z{doc.upper(): done}')
 def populate_enums_rc():
     with get_system_cursors(mode = 2) as (_, dst_cur):
-        statements = get_sql_statements('enums.sql', '---')
+        statements = get_sql_statements('enums.sql')
         dst_cur.fast_executemany = True
         dst_cur.execute(statements[0])
         file_path = f'{META_DIR}/enums.csv'
@@ -592,6 +569,7 @@ def populate_enums_rc():
                     0
                 ) for row in reader)
             dst_cur.executemany(statements[1], rows)
+# beware - recommended using csv fro meta
 def init_subkonto():
    
     conn_strings = get_conn_strings()
@@ -637,76 +615,12 @@ def init_subkonto():
         if dst_connection:
             dst_connection.close()
 
-def create_acc() -> None:
-    try:
-        conn_strings = get_conn_strings()
-        src_connection = pyodbc.connect(conn_strings['src_1cb'])
-        dst_connection = pyodbc.connect(conn_strings['dst'])
-        dst_connection.autocommit = False 
-        source_cursor = src_connection.cursor()
-        create_cursor = dst_connection.cursor()
-        source_cursor.execute('''
-                               SELECT [_IDRRef]
-                                    ,convert(varchar(18), convert(binary(8), [_Version]) ,1) VERSION
-                                    ,cast(cast([_Marked] as int) as char(1)) [Marked]
-                                    ,[_ParentIDRRef]
-                                    ,[_Code]
-                                    ,[_Description]
-                                    ,[_OrderField]
-                                    ,[_Kind]
-                                    ,cast(cast([_OffBalance] as int) as char(1)) Offbalance
-                                    ,[_Fld599]
-                                    ,[_Fld600]
-                                    ,[_Fld601RRef]
-                                    ,cast(cast([_Fld602] as int) as char(1)) [_Fld602]
-                                    ,cast(cast([_Fld603] as int) as char(1)) [_Fld603]
-                                FROM [HSRet].[dbo].[_Acc9]
-                                ''')
-        batch_size = 2000
-        rows = source_cursor.fetchmany(batch_size)
-        create_cursor.executemany('''
-                                    insert ZACC (
-                                        [IDRREF]
-                                        ,[VERSION]
-                                        ,[MARKED]
-                                        ,[PARENTIDRRREF]
-                                        ,[CODE]
-                                        ,[DESCRIPTION]
-                                        ,[ORDERFIELD]
-                                        ,[KIND]
-                                        ,[OFFBALANCE]
-                                        ,[FLD599]
-                                        ,[FLD600]
-                                        ,[FLD601RRREF]
-                                        ,[FLD602]
-                                        ,[FLD603])
-                                        values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                                    ''', 
-                                  rows)
-        dst_connection.commit()
-    except Exception as e:
-        src_connection.rollback()
-        print(f'create acc exc:{e}')
-        raise
-    finally:
-        if src_connection: src_connection.close()
-        if dst_connection: dst_connection.close()
-
-def check_etl_bot(period_from :str, period_to :str) -> None:
-    session = session_container.get()
-    try:
-        common.add_log(session, 'etl bot', 'etl bot started')
-        get_fact_table(period_from, period_to)
-        common.add_log(session, 'etl bot', 'etl bot done')
-    except Exception as e:
-        common.add_log(session, 'etl bot', f'{e}',  )
-        raise
 #endregion
 #region lsf
 def upload_lsf_ref(ref : str) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
-        statements = get_sql_statements(f'pg_{ref}.sql', '---')
+        statements = get_sql_statements(f'pg_{ref}.sql')
         for stmnt in statements[0].split(';'):
             cleaned = stmnt.strip()
             if not cleaned: continue
@@ -793,7 +707,7 @@ def upload_ft(period_from: str, period_to: str, idx):
                 'dc' : dst_cur,
                 'df' : day_from,
                 'dt' : day_to,
-                'stmnt' : get_sql_statements('pg_get_ledger.sql', '---')[idx],
+                'stmnt' : get_sql_statements('pg_get_ledger.sql')[idx],
                 'total_rows': total_rows,
                 'idx' : idx
             }   
@@ -842,11 +756,11 @@ def group(period_from: str, period_to: str) -> None :
         count = 0
         add_log(session,'upload', 'start create idx')
         add_tempdb_log(None, 'before create idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql', '---')[4])
+        dst_cur.execute(get_sql_statements('lsf_idx.sql')[4])
         add_log(session,'upload', 'end create idx')
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
-        delete = get_sql_statements('pg_group.sql', '---')[1]
-        insert = get_sql_statements('pg_group.sql', '---')[0]
+        delete = get_sql_statements('pg_group.sql')[1]
+        insert = get_sql_statements('pg_group.sql')[0]
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
@@ -865,7 +779,7 @@ def group(period_from: str, period_to: str) -> None :
         upd_cp['status'] = 'SUCCESS'
         update_checkpoint(dst_cur,  upd_cp)
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql', '---')[0])
+        dst_cur.execute(get_sql_statements('lsf_idx.sql')[0])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
         # dst_cur.execute('truncate table ZLSF_FACT_STG')
         add_log(session,'upload', 'end drop idx')
@@ -876,16 +790,17 @@ def prepare_group():
     guid = str(uuid.uuid4())
     with get_system_cursors('src_lsf', 2) as (_, dst_cur):
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql', '---')[2])
+        dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql', '---')[1])
+        dst_cur.execute(get_sql_statements('lsf_idx.sql')[1])
         add_tempdb_log(None, 'after create nonclust idx', guid, dst_cur)
         dst_cur.execute('truncate table ZLSF_FACT1')
+
 def prepare_upload():
     session =  session_container.get()
     add_log(session, 'upload', 'prepare')
     with get_system_cursors('src_lsf', 2) as (_, dst_cur):
-        dst_cur.execute(get_sql_statements('prepare.sql')[0])
+        dst_cur.execute(get_sql_statements('prepare.sql', ';')[0])
 #endregion
 
 #region tst
