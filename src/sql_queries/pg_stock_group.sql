@@ -1,4 +1,4 @@
---- --create part
+--- --[0] create part
 drop table if exists ZLSF_GRP;
 create table ZLSF_GRP (
     ZID bigint not null,
@@ -12,7 +12,7 @@ create table ZLSF_GRP (
     ZSGRPGRP nvarchar(250),
     primary key (ZID)
 )
-;--- --select part
+--- --[1] select part
 select 
 	key0,
 	stock_level_group,
@@ -24,7 +24,7 @@ select
 	stock_group6_group,
 	stock_name_group
 from stock_group
-;--- --insert part
+--- --[2]insert part
 insert ZLSF_GRP (
     ZID,
     ZGRLVL,

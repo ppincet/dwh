@@ -1,4 +1,4 @@
---- -- create part
+--- --[0] create part
 drop table if exists ZLSF_DPT;
 create table ZLSF_DPT (
     ZID bigint not null,
@@ -20,7 +20,7 @@ create table ZLSF_DPT (
     ZRET char(1),
     primary key (ZID)
 )
---- -- select part
+--- --[1] select part
 with filtered as (
 	 	select
 			row_number() over (partition by key0 order by key1 desc) rn,
@@ -52,7 +52,7 @@ from store_departmentstore sds
 join store_store ss on sds.store_store_departmentstore = ss.key0
 left join filtered f on sds.key0= f.key0 and f.rn = 1
 
---- -- insert part
+--- --[2] insert part
 insert ZLSF_DPT (
     ZID, ZDEPID, ZSTRID, ZDEP, ZDEPTYP, ZADDR, 
     ZDEPCITY, ZDEPDITR, ZDEPREG, ZOPND, 

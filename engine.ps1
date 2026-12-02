@@ -22,7 +22,7 @@ function Write-EtlLog {
  
     Write-Host $LogEntry
 
-    # Ротация лога при превышении лимита
+  
     $fileLen = [long](Get-Item $LogFile).Length
     $maxBytes = [long]($MaxFileSizeMB * 1MB)
     

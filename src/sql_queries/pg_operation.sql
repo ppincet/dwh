@@ -1,4 +1,4 @@
---- -- create part
+--- --[0] create part
 drop table if exists ZLSF_OPERATION;
 create table ZLSF_OPERATION (
 	ZID bigint primary key,
@@ -6,14 +6,14 @@ create table ZLSF_OPERATION (
 	ZROPERATION nvarchar(100),
 	ZOPID nvarchar(100)
 	)
-;--- -- select part
+--- --[1] select part
 select key0,
 	operation_name_operation,
 	operation_namereturn_operation,
 	operation_id_operation
 from operation_operation
 
-;---  -- insert part
+---  --[2] insert part
 insert ZLSF_OPERATION (
     ZID,
     ZOPERATION,

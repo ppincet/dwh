@@ -1,3 +1,4 @@
+-- script creates odinass mng tables
 drop table if exists ZBFTREG03;
 create table  ZBFTREG03 (
     [0CALDAY] date,

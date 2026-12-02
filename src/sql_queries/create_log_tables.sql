@@ -1,3 +1,4 @@
+-- script creates all log tables plus status
 drop table if exists ZSESSION;
 create table ZSESSION (
     ID UNIQUEIDENTIFIER not null,

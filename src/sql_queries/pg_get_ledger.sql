@@ -1,4 +1,4 @@
---- -- ledger region
+--- --[0] ledger region
  select 
 		s.key0 DS,
     	ssku.key0 SID,
@@ -46,7 +46,7 @@
       and (l.key0, lb.key1) > (?, ?)
     order by l.key0, lb.key1
   	limit ?
---- -- sku region
+--- --[1] sku region
 
 with raw_chunk as(
 SELECT 

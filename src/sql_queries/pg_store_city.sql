@@ -1,4 +1,4 @@
---- -- create part
+--- --[0] create part
 drop table if exists ZLSF_CITY;
 create table ZLSF_CITY (
     ZID bigint not null,
@@ -6,13 +6,13 @@ create table ZLSF_CITY (
     ZCITY nvarchar(100),
     primary key (ZID)
 )
-;--- -- select part
+--- --[1] select part
 select 
     key0,
     stock_region_city,
     stock_name_city
 from stock_city
-;--- -- insert part
+--- --[2] insert part
 insert ZLSF_CITY (
     ZID,
     ZREG,

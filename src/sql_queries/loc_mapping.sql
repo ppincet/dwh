@@ -15,7 +15,7 @@ create nonclustered index IX_ZLOCMAP_ZOID
     on dbo.ZLOCMAP (ZOID asc)
     include (ZDPT);
 
-;--- --[1] populate region
+--- --[1] populate region
 insert ZLOCMAP (
     ZLID,
     ZOID,

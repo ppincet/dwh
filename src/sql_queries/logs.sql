@@ -10,5 +10,5 @@ insert ZSESSION (
 values (?, ?, ?, ?, ?, ?)
 
 
-;--- -- log part
-;--- -- metric part
+--- -- log part
+--- -- metric part
