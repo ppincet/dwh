@@ -13,8 +13,9 @@ from contextlib import contextmanager
 from utils.constants.log_levels import EXCEPTION, SUCCESS, INFO, FINEST
 from utils.constants.common import META_DIR, SRC_DIR
 from utils.infra import run_bcp_import, get_object_size_mb, run_bcp_bin
+from pathlib import Path
 
-
+ZSUBKONTO = 'ZSUBKONTO'
 BATCH_SIZE = settings.BATCH_SIZE
 TASK_1S_NAME = '1S FACT'
 SHARE_PATH = settings.SHARE_PATH
@@ -112,7 +113,7 @@ def get_sql_statements(file_name: str, splitter:str = '---' ) -> None:
     filepath = f"{SRC_DIR}/sql_queries/{file_name}"
     with open(filepath, 'r', encoding='utf-8') as f:
         sql_script = f.read()
-    return [f'{cmd.strip()};' for cmd in sql_script.split(splitter) if cmd.strip()]
+    return [f'{cmd.strip()}' for cmd in sql_script.split(splitter) if cmd.strip()]
 
 def get_data_chunks(cursor, batch_size=5000):
     while True:
@@ -347,8 +348,15 @@ def update_checkpoint(dst_cursor : pyodbc.Cursor,  cp: dict) -> None:
                         ))
 #endregion
 #region staging
+def create_schema():
+    pass
+    # create ZSUBKONTO, enums, ZENTITY (core)
+    # create log tables
+    # create registrators
+    
+    # create facts 
+    # create docs
 def upload_mgm_ref(ref_name: str):
-    print(ref_name)
     with get_system_cursors(mode=2) as (_, dst_cursor):
         dst_cursor.execute(f'truncate table {ref_name};')
         dst_cursor.commit()
@@ -357,53 +365,71 @@ def upload_mgm_ref(ref_name: str):
             table_name=ref_name,
             delimiter=';',
             headers=True)
+    print(f'{ref_name} - done')
 def backup_subkonto():
+    session = session_container.get()
+    add_log(session, 'backup subkonto', 'start')
     run_bcp_bin(
         file_path = f'{META_DIR}/subkonto.bin',
         sql_statement = f"SELECT [ID], [Z_TYPE], [Z_REF] FROM ZSUBKONTO ORDER BY [ID] ASC",
-        batch_size = 150000,
+        batch_size = 50000,
         mode = "out")
+    add_log(session, 'backup subkonto', 'finish')
 def restore_subkonto():
+    session = session_container.get()
+    add_log(session, 'restore subkonto', 'prepare')
     with get_system_cursors(mode = 2) as (_, dst_cursor):
-        dst_cursor.execute('truncate table ZSUBKONTO1')
-        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO1 DISABLE;")
+        dst_cursor.execute(f'truncate table {ZSUBKONTO}')
+        dst_cursor.execute(f"ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON {ZSUBKONTO} DISABLE;")
+        dst_cursor.commit()
+        add_log(session, 'restore subkonto', 'start')
+        print('start')
         run_bcp_bin(
             file_path = f'{META_DIR}/subkonto.bin',
             table_name ='ZSUBKONTO1',
             batch_size = 150000,
             mode = "in")
-        dst_cursor.execute("ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON ZSUBKONTO1 REBUILD;")
-        dst_cursor.execute(f"DBCC CHECKIDENT ('ZSUBKONTO1', RESEED);")
-        dst_cursor.execute(f"UPDATE STATISTICS ZSUBKONTO1;")
+        add_log(session, 'restore subkonto', 'finish restore')
+        dst_cursor.execute(f"ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON {ZSUBKONTO} REBUILD;")
+        dst_cursor.execute(f"DBCC CHECKIDENT ('{ZSUBKONTO}', RESEED);")
+        dst_cursor.execute(f"UPDATE STATISTICS {ZSUBKONTO};")
+        add_log(session, 'restore subkonto', 'finish global')
 #endregion
 #region odinass
-def upload_ref_os(ref_name: str, session: dict) -> None:
+def upload_ref_os(ref_name: str) -> None:
+    session = session_container.get()
+    print(ref_name)
     statements = create_schema(ref_name, '', False)
-    with get_system_cursors('src_1sb') as (src_cursor, dst_cursor):
+    with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
         dst_cursor.execute(f'TRUNCATE TABLE ZSREF{ref_name}')
         src_cursor.execute(statements['sql_select'])
+        dst_cursor.execute(f'select count(1) from {ZSUBKONTO}')
+        row = dst_cursor.fetchone()
+        add_log(session, 'upload ref', f'lines before:{row[0] if row else 0}')
         for chunk in get_data_chunks(src_cursor, 5000):
             dst_cursor.executemany(statements['sql_insert'], chunk)
         dst_cursor.execute(f'''
-                    insert ZSUBKONTO1 (Z_TYPE, ZREF)
+                    insert {ZSUBKONTO} (Z_TYPE, Z_REF)
                     select IDTREF, IDRREF from ZSREF{ref_name} s
                     where not exists (
-                        select 1 from ZSUBKONTO1
+                        select 1 from {ZSUBKONTO}
                         where s.IDTREF = Z_TYPE 
                             and s.IDRREF = Z_REF)
                 ''')
         if dst_cursor.rowcount:
             print(f'new rows: {dst_cursor.rowcount}')
             add_log(session, 'update ref', f'ZSREF{ref_name} new rows: {dst_cursor.rowcount}')
-
+            dst_cursor.execute(f'select count(1) from {ZSUBKONTO}')
+            row = dst_cursor.fetchone()
+            add_log(session, 'upload ref', f'lines after:{row[0] if row else 0}')
 def create_view(dst_cursor: pyodbc.Cursor, statement: str) -> None:
         execute_sql_script(dst_cursor, statement)
-def create_ref(name: str, view_name: str, aliases_only : bool, session: dict) -> None:
+def create_ref(name: str, view_name: str, aliases_only : bool) -> None:
         statements = create_schema(name, view_name, aliases_only)
         with get_system_cursors('src_1cb') as (src_cursor, dst_cursor):
             dst_cursor.execute(statements['sql_create'])
             create_view(dst_cursor, statements['sql_view_create'])
-            upload_ref_os(name, session)
+            upload_ref_os(name)
     
 #deprecated
 # def update_ref_standalone(ref_name: str, view_name: str, aliases_only: bool, session: dict) -> None:
@@ -621,10 +647,17 @@ def upload_lsf_ref(ref : str) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         statements = get_sql_statements(f'pg_{ref}.sql')
+        for stmnt in statements:
+            print(stmnt)
+            print('-------')
+        return
         for stmnt in statements[0].split(';'):
+            print(stmnt)
+            continue
             cleaned = stmnt.strip()
             if not cleaned: continue
             dst_cur.execute(stmnt)
+        return
         src_cur.execute(statements[1])
         for chunk in get_data_chunks(src_cur):
             dst_cur.executemany(statements[2], chunk)

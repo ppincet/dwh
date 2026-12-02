@@ -11,7 +11,8 @@ create table ZLSF_SKU
     ZVOL numeric (10, 4),
     ZSKU nvarchar(255),
     primary key (ZID, ZSTKGRP)
-);--- --select part
+)
+--- --select part
 select 
 	key0 id,
     stock_skugroup_sku,
@@ -22,7 +23,7 @@ select
 	stock_volume_sku vol,
 	stock_name_sku sku
 from stock_sku
-;--- -- insert part
+--- -- insert part
 insert ZLSF_SKU (
     ZID,
     ZSTKGRP,

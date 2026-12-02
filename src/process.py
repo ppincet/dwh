@@ -15,13 +15,16 @@ import json
 def perform_global():
     try:
         session = session_container.get()
-        # common.add_log(session, 'global','start', INFO)
-        # db_helper.backup_subkonto()
-        # # content = common.get_refs('B:C') # odinass
-        # # create_refs(content, False, False, session)
+        common.add_log(session, 'global','start', INFO)
+        db_helper.create_schema()
+        # db_helper.restore_subkonto()
+        
+        content = common.get_refs('B:C') # odinass
+        create_refs(content, False, False)
         # # todo lsf region
         # common.add_log(session, 'global', 'finish', INFO)
-        print(f'{common.get_rolling_window('lsf')}')
+        # print(f'{common.get_rolling_window('lsf')}')
+        # db_helper.restore_subkonto()
     except Exception as e:
         common.add_log(session, 'global', e, EXCEPTION)
         raise
@@ -32,17 +35,18 @@ def update_refs():
     try:
         session = session_container.get()
         common.add_log(session, 'upd refs', 'start', INFO)
-        for ref in common.get_refs('D'):
-            db_helper.upload_mgm_ref(ref)
-        return
-        # for ref in common.get_refs('B:C').keys():
-        #    db_helper.update_ref(ref, session)
+        # for ref in common.get_refs('D'):
+        #     db_helper.upload_mgm_ref(ref)
+        # return
+        for ref in common.get_refs('B:C').keys():
+           db_helper.upload_ref_os(ref)
         common.add_log(session, 'upd refs', 'finish', INFO)
     except Exception as e:
         print(e)
         common.add_log(session, 'updrefs', e, EXCEPTION)
 @process_task('create refs')
-def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only: bool, session) -> None:
+def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only: bool) -> None:
+    session = session_container.get()
     try:
         common.add_log(session, 'refs/views creation', 'start common', INFO)
         for k, v in content.items():
@@ -54,7 +58,6 @@ def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only
                     aliases_only,
                     session)
                 status = f'{k}({v}) done'
-                print(f'{datetime.datetime.now()}:{status}')
                 common.add_log(session, 'create refs', status)
             else:
                 db_helper.create_view_standalone(k, v, aliases_only, session)
@@ -63,16 +66,14 @@ def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only
         common.add_log(session, 'refs/views creation', e, EXCEPTION)
         raise
 
-def check_etl_bot():
-    db_helper.check_etl_bot()
 
-# @retry_srv(MAX_RETRIES, RETRY_DELAY)
+
+@retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('ODINASS PROC')
 def get_fact_table(period: str = 'AUTO', is_odinass = True) -> None:
     period_range = (
         common.get_rolling_window_standard(True) if period == 'AUTO' else common.parse_date_range(period, is_odinass)
     )
-    print(*period_range)
     db_helper.get_fact_table(*period_range)
 
 @retry_srv(MAX_RETRIES, RETRY_DELAY)
@@ -101,10 +102,10 @@ def start_etl(lg_lvl) -> None:
         common.add_log(session, 'start etl', 'enter etl')
         # result = upload_docs()
         # result = get_fact_table()
-        # prepare_upload()
-        # upload_lsf_ft('2026-10-01 00:00:00', '2026-10-31 00:00:00')
-        # prepare_group()
-        # group_lsf('2026-10-01', '2026-10-31')
+        prepare_upload()
+        upload_lsf_ft('2026-10-01 00:00:00', '2026-10-01 00:00:00')
+        prepare_group()
+        group_lsf('2026-10-01', '2026-10-01')
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)
@@ -116,8 +117,11 @@ def do_init(content: dict[str, str], aliases_only: bool) -> None:
     session = session_container.get()
     pass
     create_refs(content, aliases_only, False, session)
+
+@persist_audit_trail
+@process_task('custom')
 def perform_command(module_name: str, command: str, args: dict[str, str]) -> None:
-    method = getattr(importlib.import_module(module_name), command, **args)
+    method = getattr(importlib.import_module(module_name), command)
     if callable(method): method(**args)
 @process_task()
 def upload_docs() -> None:

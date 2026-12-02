@@ -1,4 +1,4 @@
---- -- create part
+--- --[0] create part
 drop table if exists ZLSF_STRTYP;
 CREATE TABLE ZLSF_STRTYP
 (
@@ -11,7 +11,7 @@ CREATE TABLE ZLSF_STRTYP
 
     PRIMARY KEY (ZKEY0 ASC)
 )
-;--- --select section
+--- --[1] select section
 select
     key0,
     store_chainstores_storetype,
@@ -19,14 +19,8 @@ select
     priceliststore_retailpricelisttype_storetype,
     store_id_storetype,
     store_name_storetype
-    -- range_userange_storetype,
-    --store_inactive_storetype,
-    -- pricelimit_pricelimitpricelisttype_storetype,
-    -- purchase_skipcheckdaysinvoiceorderdetail_storetype,
-    -- inventorysanta_instoretype_storetype,
-    -- store_storetypegroup_storetype
 from store_storetype
-;--- -- insert part
+--- --[2] insert part
 insert ZLSF_STRTYP (
     ZKEY0,
     ZSTR_CSTOR,

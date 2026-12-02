@@ -100,7 +100,7 @@ def flush_all_sessions_to_storage():
     db_failed = False
     prepared = prepare_unified_audit_trail()
     flat = prepared['flat']
-    print(f'prepared: {prepared}')
+    # print(f'prepared: {prepared}')
     try:
         flush_log_db(prepared)
     except Exception as db_error:

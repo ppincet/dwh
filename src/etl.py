@@ -41,8 +41,8 @@ def daily(log_type: Optional[str] = typer.Option(
         # return
         # process.upload_docs()
         # process.get_fact_table('20260101-20261130')
-        process.update_refs()
-        # process.start_etl(log_type)
+        # process.update_refs()
+        process.start_etl(log_type)
 
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def custom(

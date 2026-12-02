@@ -48,7 +48,7 @@ def run_bcp_bin(
         "-P", settings.DST_PWD,
         "-n",
         "-b", str(batch_size),
-        "-a", "65535",
+        "-a", "4096",
         "-e", "./logs/bcp_error_rows.err",
         *extra_flags
     ] 
