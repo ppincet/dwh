@@ -1,6 +1,6 @@
 import pyodbc
 from config import settings
-from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes
+from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes, rm
 import pandas as pd
 import re
 import csv
@@ -711,7 +711,7 @@ def upload_core(payload) -> int:
         for entry in result.strip().splitlines()[-3:]:
             add_log(session, 'bcp results', entry)
     add_log(session, 'upload', 'finish bcp')
-    Path(path).unlink(missing_ok=True)
+    rm(path)
     return total_rows
 def upload_ft(period_from: str, period_to: str, idx):
     upd_cp = cp_struct.copy()
@@ -794,12 +794,14 @@ def group(period_from: str, period_to: str) -> None :
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
         delete = get_sql_statements('pg_group.sql')[1]
         insert = get_sql_statements('pg_group.sql')[0]
+        print(insert)
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
-            dst_cur.execute(delete, (current_date))
+            # dst_cur.execute(delete, (current_date))
             dst_cur.execute(insert, (current_date))
             add_tempdb_log(current_date, 'group batch end', guid, dst_cur)
+            print(f'rowcount:{dst_cur.rowcount}')
             total_rows += dst_cur.rowcount
             upd_cp['total_rows'] = total_rows
             upd_cp['last_day'] = current_date
@@ -814,7 +816,6 @@ def group(period_from: str, period_to: str) -> None :
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements('lsf_idx.sql')[0])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
-        # dst_cur.execute('truncate table ZLSF_FACT_STG')
         add_log(session,'upload', 'end drop idx')
         add_log(session, 'upload', 'finish grouping')
 def prepare_group():
@@ -827,13 +828,13 @@ def prepare_group():
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements('lsf_idx.sql')[1])
         add_tempdb_log(None, 'after create nonclust idx', guid, dst_cur)
-        dst_cur.execute('truncate table ZLSF_FACT1')
+        dst_cur.execute('truncate table ZLSF_FACT')
 
 def prepare_upload():
     session =  session_container.get()
     add_log(session, 'upload', 'prepare')
     with get_system_cursors('src_lsf', 2) as (_, dst_cur):
-        dst_cur.execute(get_sql_statements('prepare.sql', ';')[0])
+        dst_cur.execute(get_sql_statements('prepare.sql')[0])
 #endregion
 
 #region tst

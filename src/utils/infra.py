@@ -91,6 +91,7 @@ def run_bcp_import(
         "-P", settings.DST_PWD,
         "-k",
         "-e", "./logs/bcp_error_rows.err",
+        "m", "1",
         *extra_args
     ]
 
@@ -101,10 +102,11 @@ def run_bcp_import(
         text=True,  
         encoding="cp866",  
     )
-        
+    print(f'code:{result.returncode}')
     if result.returncode == 0:
         return result.stdout
     else:
+        print('bcp failed')
         error_msg = (
             f"bcp failed for file {csv_filepath}\n"
             f"STDERR: {result.stderr}\n"

@@ -232,6 +232,8 @@ def add_metric(session: dict, step_name: str, metric: dict, level: str = "FINEST
 
 #endregion
 #region tutti
+def rm(file_name: str):
+    Path(file_name).unlink(missing_ok=True)
 def parse_odbc_error(exc: BaseException) -> dict[str, str | None]:
     sqlstate = exc.args[0] if len(exc.args) > 0 else None
     raw_message = exc.args[1] if len(exc.args) > 1 else str(exc)

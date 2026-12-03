@@ -1,5 +1,5 @@
 --- --[0] insert region
-insert ZLSF_FACT1 (
+insert ZLSF_FACT (
     ZDS,
     ZSID,
     ZBARC,
@@ -32,17 +32,17 @@ select
 	cast(sum(GROSSW) as numeric(18,4)) ZGROSSW,
 	cast(sum(VOL) as numeric(18,4)) ZVOL,
 	cast(sum(N_SUM) as numeric(18,4)) ZRV_SUM,
-	cast(sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT)) as numeric(18,4))  ZR_SUM,
+	cast(sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT)) as numeric(18,4))  ZR_SUM,
 	cast(sum(N_SUM) / sum(N_MAT) as numeric(18,4)) ZRV_PRICE,
-	cast((sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT))) / sum(N_MAT) as numeric(18,4)) ZR_PRICE,
+	cast((sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT))) / sum(N_MAT) as numeric(18,4)) ZR_PRICE,
 	cast(sum(BASE * (1.0 + coalesce(B_VAT, 0) / 100.0)) as numeric(18,4)) ZBV_SUM,
 	cast(sum(BASE) as numeric(18,4)) ZB_SUM,
 	cast(sum(BASE * (1.0 + coalesce(B_VAT, 0) / 100.0)) / nullif(sum(N_MAT), 0) as numeric(18, 4)) ZBV_PRICE,
 	cast(sum(BASE) / sum(N_MAT) as numeric(18,4)) ZB_PRICE,
-	cast(sum(N_SUM) / (sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT))) - 1 as numeric(18,4)) ZVAT,
-	cast(sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT) - BASE) as numeric(18,4)) ZGROSSIN,
-	cast(sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT) - BASE) / sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT)) as numeric(18, 4)) ZGROSSIN_P,
-	cast((sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT) - BASE)) / sum(BASE) as numeric(18, 4)) ZMARKUP,
+	cast(sum(N_SUM) / (sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT))) - 1 as numeric(18,4)) ZVAT,
+	cast(sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE) as numeric(18,4)) ZGROSSIN,
+	cast(sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE) / nullif(sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT)),0) as numeric(18, 4)) ZGROSSIN_P,
+	cast((sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE)) / sum(BASE) as numeric(18, 4)) ZMARKUP,
 	DT_V ZPERIOD,
 	ISRET ZRET,
 	OP ZOP
@@ -57,4 +57,4 @@ group by DT_V,
 	OP,
     ISRET
 --- --[1] delete region
-delete ZLSF_FACT1 where ZPERIOD = ?
+delete ZLSF_FACT where ZPERIOD = ?
