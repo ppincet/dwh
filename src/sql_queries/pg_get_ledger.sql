@@ -4,7 +4,7 @@
     	ssku.key0 SID,
 		ssku.barcode_idbarcode_sku BARC,  
 		-- l.saleledger_quantity_saleledger N_MAT,
-		lb.saleledger_cost_saleledger_batch N_MAT,
+		cast(lb.saleledger_cost_saleledger_batch as numeric(18,4)) N_MAT,
 		cast(coalesce(stock_netweight_sku * saleledger_cost_saleledger_batch, 0) as decimal(18,4)) NETW,
 		cast(coalesce(saleledger_cost_saleledger_batch * stock_grossweight_sku,0) as decimal(18,4)) GROSSW, 
 		cast(coalesce(lb.saleledger_cost_saleledger_batch * stock_volume_sku, 0) as decimal(18,4)) VOL, 

@@ -364,7 +364,8 @@ def upload_mgm_ref(ref_name: str):
             csv_filepath=f'{SHARE_PATH}/{ref_name}.CSV',
             table_name=ref_name,
             delimiter=';',
-            headers=True)
+            headers=True,
+            crlf='\r\n')
     print(f'{ref_name} - done')
 def backup_subkonto():
     session = session_container.get()
@@ -769,8 +770,6 @@ def upload_ft(period_from: str, period_to: str, idx):
         upd_cp['status'] = 'SUCCESS' if idx == 1 else 'IN_PROGRESS'
         update_checkpoint(dst_cur,  upd_cp)
             
-    # except Exception as e:               
-    #     add_log(session, 'upload', f'{e} (most likely src is unreachable)', EXCEPTION)
 def group(period_from: str, period_to: str) -> None :
     guid = str(uuid.uuid4())
     session = session_container.get()
@@ -794,14 +793,12 @@ def group(period_from: str, period_to: str) -> None :
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
         delete = get_sql_statements('pg_group.sql')[1]
         insert = get_sql_statements('pg_group.sql')[0]
-        print(insert)
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
-            # dst_cur.execute(delete, (current_date))
+            dst_cur.execute(delete, (current_date))
             dst_cur.execute(insert, (current_date))
             add_tempdb_log(current_date, 'group batch end', guid, dst_cur)
-            print(f'rowcount:{dst_cur.rowcount}')
             total_rows += dst_cur.rowcount
             upd_cp['total_rows'] = total_rows
             upd_cp['last_day'] = current_date

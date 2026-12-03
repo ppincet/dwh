@@ -75,7 +75,8 @@ def run_bcp_import(
     csv_filepath: str,
     table_name: str,
     delimiter: str = "\t",
-    headers: bool = False
+    headers: bool = False,
+    crlf: str = '\n'
 ):
     extra_args = ["-F", "2"] if headers else []
     cmd = [
@@ -83,7 +84,7 @@ def run_bcp_import(
         "in", csv_filepath,
         "-c", 
         "-t", delimiter, 
-        "-r", "\r\n", # !!!!! \r\n for win 
+        "-r", crlf, # !!!!! \r\n for win 
         "-h", "TABLOCK",  
         "-S", settings.DST_SRV,  
         "-d", settings.DST_DB, 
@@ -91,7 +92,7 @@ def run_bcp_import(
         "-P", settings.DST_PWD,
         "-k",
         "-e", "./logs/bcp_error_rows.err",
-        "m", "1",
+        "-m", "1",
         *extra_args
     ]
 
@@ -102,11 +103,10 @@ def run_bcp_import(
         text=True,  
         encoding="cp866",  
     )
-    print(f'code:{result.returncode}')
+   
     if result.returncode == 0:
         return result.stdout
     else:
-        print('bcp failed')
         error_msg = (
             f"bcp failed for file {csv_filepath}\n"
             f"STDERR: {result.stderr}\n"
