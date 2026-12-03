@@ -35,12 +35,12 @@ def update_refs():
     try:
         session = session_container.get()
         common.add_log(session, 'upd refs', 'start', INFO)
-        # for ref in common.get_refs('D'):
-        #     db_helper.upload_mgm_ref(ref)
+        for ref in common.get_refs('D'):
+            db_helper.upload_mgm_ref(ref)
         # return
-        for ref in common.get_refs('B:C').keys():
-           db_helper.upload_ref_os(ref)
-        common.add_log(session, 'upd refs', 'finish', INFO)
+        # for ref in common.get_refs('B:C').keys():
+        #    db_helper.upload_ref_os(ref)
+        # common.add_log(session, 'upd refs', 'finish', INFO)
     except Exception as e:
         print(e)
         common.add_log(session, 'updrefs', e, EXCEPTION)
@@ -100,12 +100,13 @@ def start_etl(lg_lvl) -> None:
     session = session_container.get()
     try:
         common.add_log(session, 'start etl', 'enter etl')
+        update_refs()
         # result = upload_docs()
         # result = get_fact_table()
-        prepare_upload()
-        upload_lsf_ft('2026-10-01 00:00:00', '2026-10-01 00:00:00')
-        prepare_group()
-        group_lsf('2026-10-01', '2026-10-01')
+        # prepare_upload()
+        # upload_lsf_ft('2026-10-01 00:00:00', '2026-10-01 00:00:00')
+        # prepare_group()
+        # group_lsf('2026-10-01', '2026-10-01')
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)
