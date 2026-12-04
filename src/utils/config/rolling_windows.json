@@ -8,7 +8,7 @@
         {
             "name": "lsf",
             "months back": 0, 
-            "days ago": 3
+            "days ago": 2
         },
         {
             "name": "qtd",
@@ -16,7 +16,7 @@
             "days ago": 1
         },
         {
-            "name": "full last_year_test",
+            "name": "full_last_year_test",
             "months back": 12, 
             "days ago": 30
         }

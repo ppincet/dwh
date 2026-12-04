@@ -20,14 +20,21 @@ def perform_global():
         # db_helper.restore_subkonto()
         
         content = common.get_refs('B:C') # odinass
-        create_refs(content, False, False)
+        # create_refs(content, False, False)
         # # todo lsf region
         # common.add_log(session, 'global', 'finish', INFO)
-        # print(f'{common.get_rolling_window('lsf')}')
+        print(f'{common.get_rolling_window('lsf')}')
+        print(f'{common.get_rolling_window('odinass')}')
+        print(f'{common.get_rolling_window('qtd')}')
         # db_helper.restore_subkonto()
     except Exception as e:
         common.add_log(session, 'global', e, EXCEPTION)
         raise
+@persist_audit_trail
+@process_task('MANUAL FACT')
+def manual(period:str):
+    print(common.parse_date_range(period))
+
 
 @persist_audit_trail
 @process_task('update refs')
@@ -69,17 +76,16 @@ def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only
 
 
 @retry_srv(MAX_RETRIES, RETRY_DELAY)
-@process_task('ODINASS PROC')
-def get_fact_table(period: str = 'AUTO', is_odinass = True) -> None:
-    period_range = (
-        common.get_rolling_window_standard(True) if period == 'AUTO' else common.parse_date_range(period, is_odinass)
-    )
-    db_helper.get_fact_table(*period_range)
+@process_task('GET ODINASS FACT')
+def get_fact_table(period: str, mode: str) -> None:
+    period_range_os = (common.parse_date_range(period, True))
+    db_helper.get_fact_table(*period_range_os)
 
-@retry_srv(MAX_RETRIES, RETRY_DELAY)
+
 @process_task('LSF FT PROC - GROUP')
 def prepare_group():
     db_helper.prepare_group()
+
 @retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('LSF FT PROC - GROUP')
 def group_lsf(period_from, period_to):
@@ -89,11 +95,13 @@ def group_lsf(period_from, period_to):
 @process_task('LSF FT PROC - PREPARE')
 def prepare_upload():
     db_helper.prepare_upload()
+
 @retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('LSF FT PROC')
 def upload_lsf_ft(period_from: str, period_to: str):
     db_helper.upload_ft(period_from, period_to, 0)
     db_helper.upload_ft(period_from, period_to, 1)
+
 @persist_audit_trail
 @process_task('ETL PROC')
 def start_etl(lg_lvl) -> None:

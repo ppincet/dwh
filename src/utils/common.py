@@ -308,14 +308,14 @@ def get_rolling_window(
     window_name: str, 
     config_file: str | Path = f'{CONFIG_DIR}/rolling_windows.json'
 ) -> tuple[datetime.datetime, datetime.datetime]:
-    print(f'conf dir: {CONFIG_DIR}')
     with Path(config_file).open('r', encoding='utf-8') as f:
         config = json.load(f)
         window_data = next((w for w in config.get("windows", []) if w["name"] == window_name), None)
         months_back = window_data["months back"]
         days_ago = window_data["days ago"]
         is_odinass = (window_name == "odinass")
-        today = datetime.date.today()
+        today = datetime.datetime(2027,1,1,0,0,0)
+        # today = datetime.date.today()
         year = today.year
         month = today.month - months_back
         while month <= 0:

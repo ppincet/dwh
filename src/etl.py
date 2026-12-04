@@ -20,13 +20,12 @@ def parse_ref_list(value: str) -> list[int]:
 def manual(period: str = typer.Option(
         "--period",
         help="period_from(optional)  - period_to (optional)"
-    ),
-        is_odinass: bool = typer.Option(
-            False,
-            '--is-odinass',
-            help = 'odinass date'
+        ),
+        mode: str = typer.Option(
+            "--mode",
+            help="mode. expected odinass, lsf, both"
         )):
-    process.get_fact_table(period, is_odinass)
+    process.manual(period)
 
 
 @app.command()

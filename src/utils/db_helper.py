@@ -596,6 +596,7 @@ def populate_enums_rc():
                     0
                 ) for row in reader)
             dst_cur.executemany(statements[1], rows)
+            
 # beware - recommended using csv fro meta
 def init_subkonto():
    
