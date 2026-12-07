@@ -86,12 +86,12 @@ def get_fact_table(period: str, mode: str) -> None:
 def prepare_group():
     db_helper.prepare_group()
 
-@retry_srv(MAX_RETRIES, RETRY_DELAY)
+# @retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('LSF FT PROC - GROUP')
 def group_lsf(period_from, period_to):
     db_helper.group(period_from, period_to)
 
-@retry_srv(MAX_RETRIES, RETRY_DELAY)
+# @retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('LSF FT PROC - PREPARE')
 def prepare_upload():
     db_helper.prepare_upload()
@@ -108,17 +108,18 @@ def start_etl(lg_lvl) -> None:
     session = session_container.get()
     try:
         common.add_log(session, 'start etl', 'enter etl')
-        update_refs()
+        # update_refs()
         # result = upload_docs()
         # result = get_fact_table()
-        # prepare_upload()
-        # upload_lsf_ft('2026-10-01 00:00:00', '2026-10-01 00:00:00')
-        # prepare_group()
-        # group_lsf('2026-10-01', '2026-10-01')
+        prepare_upload()
+        upload_lsf_ft('2026-11-01', '2026-11-30')
+        prepare_group()
+        group_lsf('2026-11-01', '2026-11-30')
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)
     except Exception as e:
+        print(e)
         common.add_log(session, 'start etl', 'etl failed', EXCEPTION)
         raise
 @process_task('ETL PROC')

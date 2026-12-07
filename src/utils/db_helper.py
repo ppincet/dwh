@@ -720,8 +720,11 @@ def upload_ft(period_from: str, period_to: str, idx):
     session = session_container.get()
     add_log(session, 'upload', 'start')
     batch_n = 0
-    d_from = datetime.strptime(period_from, '%Y-%m-%d %H:%M:%S')
-    d_to = datetime.strptime(period_to, '%Y-%m-%d %H:%M:%S')
+    # d_from = datetime.strptime(period_from, '%Y-%m-%d %H:%M:%S')
+    # d_to = datetime.strptime(period_to, '%Y-%m-%d %H:%M:%S')
+    d_from = datetime.strptime(period_from, '%Y-%m-%d')
+    d_to = datetime.strptime(period_to, '%Y-%m-%d')
+   
     # try: 
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         src_cur.fast_executemany = True
@@ -731,6 +734,7 @@ def upload_ft(period_from: str, period_to: str, idx):
                                         period_to) 
         
         current_date = cp['last_day'] + timedelta(days=1) if cp['last_day'] else d_from
+        # print(current_date)
         total_rows = cp['total_rows']
         count = 0
         while current_date <= d_to:
@@ -760,6 +764,7 @@ def upload_ft(period_from: str, period_to: str, idx):
             dst_cur.commit()
             current_date = next_date
             count += 1
+            # print(current_date)
         # final cut
         upd_cp['task_name'] = 'ZFACTLSF'
         upd_cp['last_period'] = 0
