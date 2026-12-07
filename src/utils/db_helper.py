@@ -669,7 +669,7 @@ def upload_core(payload) -> int:
     last_key1 = 0
     batch_n = 0
     dc = payload["dc"]
-    total_rows = 0
+    total_rows = payload['total_rows']
     path = f'./bcp/fact{payload['df']}.csv'
     add_log(session, 'bcp prepare', 'start')
     with open(path, mode="w", encoding="utf-8", newline="") as f:
@@ -729,12 +729,11 @@ def upload_ft(period_from: str, period_to: str, idx):
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         src_cur.fast_executemany = True
         cp = get_or_create_checkpoint(dst_cur, 
-                                        'ZFACTLSF', 
+                                        f'ZFACTLSF{idx}', 
                                         period_from,   
                                         period_to) 
         
         current_date = cp['last_day'] + timedelta(days=1) if cp['last_day'] else d_from
-        # print(current_date)
         total_rows = cp['total_rows']
         count = 0
         while current_date <= d_to:
@@ -764,7 +763,7 @@ def upload_ft(period_from: str, period_to: str, idx):
             dst_cur.commit()
             current_date = next_date
             count += 1
-            # print(current_date)
+            print(current_date)
         # final cut
         upd_cp['task_name'] = 'ZFACTLSF'
         upd_cp['last_period'] = 0
