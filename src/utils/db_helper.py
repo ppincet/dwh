@@ -11,7 +11,7 @@ import traceback
 # from sqlalchemy import create_engine, Table, MetaData
 from contextlib import contextmanager
 from utils.constants.log_levels import EXCEPTION, SUCCESS, INFO, FINEST
-from utils.constants.common import META_DIR, SRC_DIR
+from utils.constants.common import META_DIR, SRC_DIR, SRC_BOTH, SRC_DST, SRC_SRC
 from utils.infra import run_bcp_import, get_object_size_mb, run_bcp_bin
 from pathlib import Path
 
@@ -69,7 +69,7 @@ def get_conn_strings():
     }
 
 @contextmanager
-def get_system_cursors(src: str = 'src_lsf', mode : int = 0b11):
+def get_system_cursors(src: str = 'src_lsf', mode : int = SRC_BOTH):
     session = session_container.get()
     src_conn = None
     src_cursor = None
@@ -77,8 +77,8 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = 0b11):
     dst_cursor = None
     
     if session: add_log(session, f'get system cursors. mode {mode}', 'start', FINEST)
-    need_src = bool(mode & 0b01)       
-    need_dst = bool((mode >> 1) & 0b01)
+    need_src = bool(mode & SRC_SRC)       
+    need_dst = bool(mode & SRC_DST)
     try:
         conn_strings = get_conn_strings()
         if need_dst:
@@ -105,7 +105,7 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = 0b11):
         if dst_conn: dst_conn.close()
 def flush_log_db(logs: dict[list]):
     pass
-    with get_system_cursors('src_lsf', 2) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
         statements = get_sql_statements('logs.sql')
 
         
@@ -357,7 +357,7 @@ def create_schema():
     # create facts 
     # create docs
 def upload_mgm_ref(ref_name: str):
-    with get_system_cursors(mode=2) as (_, dst_cursor):
+    with get_system_cursors(mode=SRC_DST) as (_, dst_cursor):
         dst_cursor.execute(f'truncate table {ref_name};')
         dst_cursor.commit()
         run_bcp_import(
@@ -379,7 +379,7 @@ def backup_subkonto():
 def restore_subkonto():
     session = session_container.get()
     add_log(session, 'restore subkonto', 'prepare')
-    with get_system_cursors(mode = 2) as (_, dst_cursor):
+    with get_system_cursors(mode = SRC_DST) as (_, dst_cursor):
         dst_cursor.execute(f'truncate table {ZSUBKONTO}')
         dst_cursor.execute(f"ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON {ZSUBKONTO} DISABLE;")
         dst_cursor.commit()
@@ -581,7 +581,7 @@ def upload_docs(p_from: str, p_to: str) -> None:
                 dst_cursor.executemany(stmnts[1],chunk)
             add_log(session, 'upload docs', f'Z{doc.upper(): done}')
 def populate_enums_rc():
-    with get_system_cursors(mode = 2) as (_, dst_cur):
+    with get_system_cursors(mode = SRC_DST) as (_, dst_cur):
         statements = get_sql_statements('enums.sql')
         dst_cur.fast_executemany = True
         dst_cur.execute(statements[0])
@@ -720,11 +720,10 @@ def upload_ft(period_from: str, period_to: str, idx):
     session = session_container.get()
     add_log(session, 'upload', 'start')
     batch_n = 0
-    # d_from = datetime.strptime(period_from, '%Y-%m-%d %H:%M:%S')
-    # d_to = datetime.strptime(period_to, '%Y-%m-%d %H:%M:%S')
-    d_from = datetime.strptime(period_from, '%Y-%m-%d')
-    d_to = datetime.strptime(period_to, '%Y-%m-%d')
-   
+    # d_from = datetime.strptime(period_from, '%Y-%m-%d')
+    # d_to = datetime.strptime(period_to, '%Y-%m-%d')
+    d_from = date.fromisoformat(period_from)
+    d_to = date.fromisoformat(period_to)
     # try: 
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         src_cur.fast_executemany = True
@@ -783,7 +782,7 @@ def group(period_from: str, period_to: str) -> None :
     upd_cp['task_name'] = 'ZFACTLSF-GROUP'
     d_from = date.fromisoformat(period_from)
     d_to = date.fromisoformat(period_to)
-    with get_system_cursors('src_lsf', 2) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
         cp = get_or_create_checkpoint(dst_cur, 
                                         'ZFACTLSF-GROUP', 
                                         period_from,   
@@ -801,8 +800,8 @@ def group(period_from: str, period_to: str) -> None :
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
-            dst_cur.execute(delete, (current_date))
-            dst_cur.execute(insert, (current_date))
+            dst_cur.execute(delete, (current_date,))
+            dst_cur.execute(insert, (current_date,))
             add_tempdb_log(current_date, 'group batch end', guid, dst_cur)
             total_rows += dst_cur.rowcount
             upd_cp['total_rows'] = total_rows
@@ -824,7 +823,7 @@ def prepare_group():
     session =    session = session_container.get()
     add_log(session, 'upload', 'prepare grouping')
     guid = str(uuid.uuid4())
-    with get_system_cursors('src_lsf', 2) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)

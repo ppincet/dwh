@@ -1,5 +1,5 @@
 --- --[0] insert region
-insert ZLSF_FACT (
+insert ZLSF_FACT1 (
     ZDS,
     ZSID,
     ZBARC,
@@ -57,4 +57,4 @@ group by DT_V,
 	OP,
     ISRET
 --- --[1] delete region
-delete ZLSF_FACT where ZPERIOD = ?
+delete ZLSF_FACT1 where ZPERIOD = ?
