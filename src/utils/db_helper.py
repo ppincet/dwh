@@ -672,49 +672,53 @@ def upload_core(payload) -> int:
     total_rows = payload['total_rows']
     path = f'./bcp/fact{payload['df']}.csv'
     add_log(session, 'bcp prepare', 'start')
+    rm(path)
     with open(path, mode="w", encoding="utf-8", newline="") as f:
-        while True:
-            # if batch_n == 2: raise ConnectionError
-            # batch_n += 1
-            params = (
-                payload['df'],
-                payload['dt'],
-                last_key0,
-                last_key1,
-                150000
-                )
-            start_time = time.perf_counter()
-            payload['sc'].execute(payload['stmnt'], params)
-            rows = payload['sc'].fetchall()
-            
-            if not rows: 
-                break
-            add_metric(session, 
-                        'batch',
-                        {
-                            "duration": round(time.perf_counter() - start_time, 2),
-                            "batch_size" : round(get_object_size_mb(rows), 2),
-                            "rows" : len(rows)
-                        })
-            total_rows += len(rows)
-            last_row = rows[-1]
-            last_key1, last_key0 = last_row[-2:]
-            cleaned_rows = [row[:-2] for row in rows]
-            writer = csv.writer(f, delimiter="\t", lineterminator="\n") # wo lineterminator for win !!!!!
-            writer.writerows(cleaned_rows)
-            
+        with get_system_cursors('src_lsf', SRC_SRC) as (src_cur, _):
+            while True:
+                # if batch_n == 2: raise ConnectionError
+                # batch_n += 1
+                params = (
+                    payload['df'],
+                    payload['dt'],
+                    last_key0,
+                    last_key1,
+                    150000
+                    )
+                start_time = time.perf_counter()
+                src_cur.execute(payload['stmnt'], params)
+                rows = src_cur.fetchall()
+                
+                if not rows: 
+                    break
+                add_metric(session, 
+                            'batch',
+                            {
+                                "duration": round(time.perf_counter() - start_time, 2),
+                                "batch_size" : round(get_object_size_mb(rows), 2),
+                                "rows" : len(rows)
+                            })
+                total_rows += len(rows)
+                last_row = rows[-1]
+                last_key1, last_key0 = last_row[-2:]
+                cleaned_rows = [row[:-2] for row in rows]
+                writer = csv.writer(f, delimiter="\t", lineterminator="\n") # wo lineterminator for win !!!!!
+                writer.writerows(cleaned_rows)
+                
     add_log(session, 'bcp prepare', 'finish')
     dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
                     (payload['df'], payload['dt'], payload['idx']))
     dc.commit()
     add_log(session, 'upload', 'start bcp')
-    result = run_bcp_import(path, f'ZLSF_FACT_STG')
-    if result:
-        for entry in result.strip().splitlines()[-3:]:
-            add_log(session, 'bcp results', entry)
-    add_log(session, 'upload', 'finish bcp')
-    rm(path)
-    return total_rows
+    try:
+        result = run_bcp_import(path, f'ZLSF_FACT_STG')
+        if result:
+            for entry in result.strip().splitlines()[-3:]:
+                add_log(session, 'bcp results', entry)
+        add_log(session, 'upload', 'finish bcp')
+        return total_rows
+    finally:
+        rm(path)
 def upload_ft(period_from: str, period_to: str, idx):
     upd_cp = cp_struct.copy()
     session = session_container.get()
@@ -749,7 +753,7 @@ def upload_ft(period_from: str, period_to: str, idx):
                 'idx' : idx
             }   
             
-            total_rows += upload_core(payload)
+            total_rows = upload_core(payload)
             upd_cp['task_name'] = 'ZFACTLSF'
             upd_cp['last_period'] = 0
             upd_cp['last_tref'] = 0
