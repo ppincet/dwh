@@ -11,7 +11,7 @@ create table ZLSF_SKU
     ZVOL numeric (10, 4),
     ZSKU nvarchar(255),
     primary key (ZID, ZSTKGRP)
-)
+);
 --- --[1] select part
 select 
 	key0 id,

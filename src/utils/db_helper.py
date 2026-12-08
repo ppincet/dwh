@@ -86,7 +86,7 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = SRC_BOTH):
             dst_conn.autocommit = False 
             dst_cursor = dst_conn.cursor()
         if need_src:
-            src_conn = pyodbc.connect(conn_strings[src])
+            src_conn = pyodbc.connect(conn_strings[src], autocommit=True)
             src_cursor = src_conn.cursor()
         yield src_cursor, dst_cursor
         if dst_cursor:
@@ -372,7 +372,7 @@ def backup_subkonto():
     add_log(session, 'backup subkonto', 'start')
     run_bcp_bin(
         file_path = f'{META_DIR}/subkonto.bin',
-        sql_statement = f"SELECT [ID], [Z_TYPE], [Z_REF] FROM ZSUBKONTO ORDER BY [ID] ASC",
+        sql_statement = f"SELECT [ID], [Z_TYPE], [Z_REF] FROM {ZSUBKONTO} ORDER BY [ID] ASC",
         batch_size = 50000,
         mode = "out")
     add_log(session, 'backup subkonto', 'finish')
@@ -387,7 +387,7 @@ def restore_subkonto():
         print('start')
         run_bcp_bin(
             file_path = f'{META_DIR}/subkonto.bin',
-            table_name ='ZSUBKONTO1',
+            table_name = ZSUBKONTO,
             batch_size = 150000,
             mode = "in")
         add_log(session, 'restore subkonto', 'finish restore')
@@ -649,20 +649,12 @@ def upload_lsf_ref(ref : str) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         statements = get_sql_statements(f'pg_{ref}.sql')
-        for stmnt in statements:
-            print(stmnt)
-            print('-------')
-        return
-        for stmnt in statements[0].split(';'):
-            print(stmnt)
-            continue
-            cleaned = stmnt.strip()
-            if not cleaned: continue
-            dst_cur.execute(stmnt)
-        return
+        dst_cur.execute(statements[0])
         src_cur.execute(statements[1])
-        for chunk in get_data_chunks(src_cur):
+        dst_cur.fast_executemany = True
+        for chunk in get_data_chunks(src_cur, 10000):
             dst_cur.executemany(statements[2], chunk)
+            
 def upload_core(payload) -> int:
     session = session_container.get()
     last_key0 = 0
@@ -729,7 +721,7 @@ def upload_ft(period_from: str, period_to: str, idx):
     d_from = date.fromisoformat(period_from)
     d_to = date.fromisoformat(period_to)
     # try: 
-    with get_system_cursors('src_lsf') as (src_cur, dst_cur):
+    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
         src_cur.fast_executemany = True
         cp = get_or_create_checkpoint(dst_cur, 
                                         f'ZFACTLSF{idx}', 
@@ -744,7 +736,6 @@ def upload_ft(period_from: str, period_to: str, idx):
             next_date = current_date + timedelta(days=1)
             day_to = next_date.strftime('%Y-%m-%d')
             payload = {
-                'sc' : src_cur,
                 'dc' : dst_cur,
                 'df' : day_from,
                 'dt' : day_to,
@@ -766,7 +757,7 @@ def upload_ft(period_from: str, period_to: str, idx):
             dst_cur.commit()
             current_date = next_date
             count += 1
-            print(current_date)
+            print(f'{idx:}{current_date}')
         # final cut
         upd_cp['task_name'] = 'ZFACTLSF'
         upd_cp['last_period'] = 0
