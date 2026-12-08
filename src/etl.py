@@ -70,13 +70,16 @@ def mrefs(
     src_type: Literal["odinass", "lsf"] = typer.Option(
         "odinass",
         "--src-type",
-        help='source type. values: odinass, lsf'
+        help=(
+           "Source system type (odinass or lsf). "
+       ),
     ),
     ref_list: Optional[str] = typer.Option(
         ...,
         "--ref-list",
         # callback=parse_ref_list,
-        help = "Comma-separated list of numbers (e.g. 15,35,90 like _Reference35 in odinass)",
+        help = ("Comma-separated list of refs",
+                "Note: 'lsf' follows its own processing flow; see docs."),
     ),
     view_list: Optional[str] = typer.Option(
         None,
@@ -106,6 +109,9 @@ def mrefs(
         help="action - create or update"
     ),
 ):
+    '''
+        references management
+    '''
     print('inside')
     print(src_type)
     print(ref_list)
