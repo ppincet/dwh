@@ -41,6 +41,7 @@
 	  	  'Продажа за день',
 		  'Возврат за день'
 		)
+		and lb.saleledger_cost_saleledger_batch IS NOT NULL
       and (l.saleledger_datetime_saleledger >= s.cashregister_startdategroupcashregister_departmentstore 
            or s.cashregister_startdategroupcashregister_departmentstore is null)
       and (l.key0, lb.key1) > (?, ?)

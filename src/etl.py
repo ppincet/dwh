@@ -78,7 +78,7 @@ def mrefs(
         ...,
         "--ref-list",
         # callback=parse_ref_list,
-        help = ("Comma-separated list of refs",
+        help = ("Comma-separated list of refs"
                 "Note: 'lsf' follows its own processing flow; see docs."),
     ),
     view_list: Optional[str] = typer.Option(

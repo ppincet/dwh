@@ -1,6 +1,6 @@
 --- -- [0] clustered
-drop index if exists IX_ZLSF_FACT_ZID1 on ZLSF_FACT1;
-create unique clustered index IX_ZLSF_FACT_ZID1
+drop index if exists IX_ZLSF_FACT1_ZID on ZLSF_FACT1;
+create unique clustered index IX_ZLSF_FACT1_ZID
 on ZLSF_FACT1 (ZID asc)
 with (
     pad_index = off,

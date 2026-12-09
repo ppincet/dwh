@@ -698,8 +698,8 @@ def upload_core(payload) -> int:
                 writer.writerows(cleaned_rows)
                 
     add_log(session, 'bcp prepare', 'finish')
-    dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
-                    (payload['df'], payload['dt'], payload['idx']))
+    # dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
+    #                 (payload['df'], payload['dt'], payload['idx']))
     dc.commit()
     add_log(session, 'upload', 'start bcp')
     try:
@@ -722,7 +722,8 @@ def upload_ft(period_from: str, period_to: str, idx):
     d_to = date.fromisoformat(period_to)
     # try: 
     with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
-        src_cur.fast_executemany = True
+        # src_cur.fast_executemany = True
+        print(f'enter upload:{idx}')
         cp = get_or_create_checkpoint(dst_cur, 
                                         f'ZFACTLSF{idx}', 
                                         period_from,   
@@ -731,6 +732,7 @@ def upload_ft(period_from: str, period_to: str, idx):
         current_date = cp['last_day'] + timedelta(days=1) if cp['last_day'] else d_from
         total_rows = cp['total_rows']
         count = 0
+        
         while current_date <= d_to:
             day_from = current_date.strftime('%Y-%m-%d')
             next_date = current_date + timedelta(days=1)
@@ -745,7 +747,7 @@ def upload_ft(period_from: str, period_to: str, idx):
             }   
             
             total_rows = upload_core(payload)
-            upd_cp['task_name'] = 'ZFACTLSF'
+            upd_cp['task_name'] = f'ZFACTLSF{idx}'
             upd_cp['last_period'] = 0
             upd_cp['last_tref'] = 0
             upd_cp['last_rref'] = 0
@@ -759,15 +761,16 @@ def upload_ft(period_from: str, period_to: str, idx):
             count += 1
             print(f'{idx:}{current_date}')
         # final cut
-        upd_cp['task_name'] = 'ZFACTLSF'
+        upd_cp['task_name'] = f'ZFACTLSF{idx}'
         upd_cp['last_period'] = 0
         upd_cp['last_tref'] = 0
         upd_cp['last_rref'] = 0
         upd_cp['last_lineno'] = count
         upd_cp['total_rows'] = total_rows
         upd_cp['last_day'] = None 
-        upd_cp['status'] = 'SUCCESS' if idx == 1 else 'IN_PROGRESS'
+        upd_cp['status'] = 'SUCCESS'
         update_checkpoint(dst_cur,  upd_cp)
+        print(f'done{idx}')
             
 def group(period_from: str, period_to: str) -> None :
     guid = str(uuid.uuid4())
@@ -790,8 +793,8 @@ def group(period_from: str, period_to: str) -> None :
         dst_cur.execute(get_sql_statements('lsf_idx.sql')[4])
         add_log(session,'upload', 'end create idx')
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
-        delete = get_sql_statements('pg_group.sql')[1]
-        insert = get_sql_statements('pg_group.sql')[0]
+        delete = get_sql_statements('pg_group1.sql')[1]
+        insert = get_sql_statements('pg_group1.sql')[0]
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
@@ -810,7 +813,7 @@ def group(period_from: str, period_to: str) -> None :
         upd_cp['status'] = 'SUCCESS'
         update_checkpoint(dst_cur,  upd_cp)
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql')[0])
+        dst_cur.execute(get_sql_statements('lsf_idx1.sql')[0])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
         add_log(session,'upload', 'end drop idx')
         add_log(session, 'upload', 'finish grouping')
@@ -820,11 +823,11 @@ def prepare_group():
     guid = str(uuid.uuid4())
     with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
+        dst_cur.execute(get_sql_statements('lsf_idx1.sql')[2])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql')[1])
+        dst_cur.execute(get_sql_statements('lsf_idx1.sql')[1])
         add_tempdb_log(None, 'after create nonclust idx', guid, dst_cur)
-        dst_cur.execute('truncate table ZLSF_FACT')
+        dst_cur.execute('truncate table ZLSF_FACT1')
 
 def prepare_upload():
     session =  session_container.get()
