@@ -361,7 +361,7 @@ def upload_mgm_ref(ref_name: str):
         dst_cursor.execute(f'truncate table {ref_name};')
         dst_cursor.commit()
         run_bcp_import(
-            csv_filepath=f'{SHARE_PATH}/{ref_name}.CSV',
+            csv_filepath=rf'{SHARE_PATH}\acc\{ref_name}.CSV',
             table_name=ref_name,
             delimiter=';',
             headers=True,
