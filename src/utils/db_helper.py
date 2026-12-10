@@ -662,7 +662,7 @@ def upload_core(payload) -> int:
     batch_n = 0
     dc = payload["dc"]
     total_rows = payload['total_rows']
-    path = f'./bcp/fact{payload['df']}.csv'
+    path = f'./bcp/fact0{payload['idx']}{payload['df']}.csv'
     add_log(session, 'bcp prepare', 'start')
     rm(path)
     with open(path, mode="w", encoding="utf-8", newline="") as f:
@@ -696,7 +696,7 @@ def upload_core(payload) -> int:
                 cleaned_rows = [row[:-2] for row in rows]
                 writer = csv.writer(f, delimiter="\t", lineterminator="\n") # wo lineterminator for win !!!!!
                 writer.writerows(cleaned_rows)
-                
+                break
     add_log(session, 'bcp prepare', 'finish')
     # dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
     #                 (payload['df'], payload['dt'], payload['idx']))
@@ -710,7 +710,8 @@ def upload_core(payload) -> int:
         add_log(session, 'upload', 'finish bcp')
         return total_rows
     finally:
-        rm(path)
+        pass
+        # rm(path)
 def upload_ft(period_from: str, period_to: str, idx):
     upd_cp = cp_struct.copy()
     session = session_container.get()

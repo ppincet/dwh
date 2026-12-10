@@ -108,13 +108,14 @@ def start_etl(lg_lvl) -> None:
     session = session_container.get()
     try:
         common.add_log(session, 'start etl', 'enter etl')
+        db_helper.upload_mgm_ref('ZBFTREP01')
         # update_refs()
         # result = upload_docs()
         # result = get_fact_table()
-        prepare_upload()
-        upload_lsf_ft('2026-11-01', '2026-11-01')
-        prepare_group()
-        group_lsf('2026-11-01', '2026-11-01')
+        # prepare_upload()
+        # upload_lsf_ft('2026-11-01', '2026-11-01')
+        # prepare_group()
+        # group_lsf('2026-11-01', '2026-11-01')
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)

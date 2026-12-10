@@ -157,3 +157,16 @@ create table ZBFTDEP(
     ZBFT036 char(1)
 );
 
+drop table if exists ZBFTREP01;
+create table ZBFTREP01 (
+    ZBWAGTP char(34),
+    [0COMP_CODE] date,
+    ZBFT074 char(34),
+    [0CALMONTH] date,
+    ZBFTDEP char(34),
+    ZBFT009 char(34),
+    ZBFT075 decimal(18 ,4),
+    ZBFT076 decimal(18, 4),
+    ZBFT077 decimal(18, 4)
+);
+
