@@ -13,6 +13,7 @@ select
     stock_name_region
 from stock_region
 --- --[2] insert part
+truncate table ZLSF_REG;
 insert ZLSF_REG (
     ZID,
     ZRID,
