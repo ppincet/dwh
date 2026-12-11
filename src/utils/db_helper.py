@@ -656,62 +656,77 @@ def upload_lsf_ref(ref : str) -> None:
             dst_cur.executemany(statements[2], chunk)
             
 def upload_core(payload) -> int:
+    guid = str(uuid.uuid4())
     session = session_container.get()
     last_key0 = 0
     last_key1 = 0
     batch_n = 0
-    dc = payload["dc"]
+    # dc = payload["dc"]
     total_rows = payload['total_rows']
-    path = f'./bcp/fact0{payload['idx']}{payload['df']}.csv'
-    add_log(session, 'bcp prepare', 'start')
-    rm(path)
-    with open(path, mode="w", encoding="utf-8", newline="") as f:
-        with get_system_cursors('src_lsf', SRC_SRC) as (src_cur, _):
-            while True:
-                # if batch_n == 2: raise ConnectionError
-                # batch_n += 1
-                params = (
-                    payload['df'],
-                    payload['dt'],
-                    last_key0,
-                    last_key1,
-                    150000
-                    )
-                start_time = time.perf_counter()
-                src_cur.execute(payload['stmnt'], params)
-                rows = src_cur.fetchall()
-                
-                if not rows: 
-                    break
-                add_metric(session, 
-                            'batch',
-                            {
-                                "duration": round(time.perf_counter() - start_time, 2),
-                                "batch_size" : round(get_object_size_mb(rows), 2),
-                                "rows" : len(rows)
-                            })
-                total_rows += len(rows)
-                last_row = rows[-1]
-                last_key1, last_key0 = last_row[-2:]
-                cleaned_rows = [row[:-2] for row in rows]
-                writer = csv.writer(f, delimiter="\t", lineterminator="\n") # wo lineterminator for win !!!!!
-                writer.writerows(cleaned_rows)
-                break
-    add_log(session, 'bcp prepare', 'finish')
-    # dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
-    #                 (payload['df'], payload['dt'], payload['idx']))
-    dc.commit()
-    add_log(session, 'upload', 'start bcp')
-    try:
-        result = run_bcp_import(path, f'ZLSF_FACT_STG')
-        if result:
-            for entry in result.strip().splitlines()[-3:]:
-                add_log(session, 'bcp results', entry)
-        add_log(session, 'upload', 'finish bcp')
-        return total_rows
-    finally:
-        pass
-        # rm(path)
+    # path = f'./bcp/fact0{payload['idx']}{payload['df']}.csv'
+    add_log(session, 'populate fact stg', 'start')
+    # rm(path)
+    # with open(path, mode="w", encoding="utf-8", newline="") as f:
+    with get_system_cursors('src_lsf', SRC_BOTH) as (src_cur, dst_cur):
+        dst_cur.fast_executemany = True
+        while True:
+            # if batch_n == 2: raise ConnectionError
+            # batch_n += 1
+            params = (
+                payload['df'],
+                payload['dt'],
+                last_key0,
+                last_key1,
+                150000  
+                )
+            start_time = time.perf_counter()
+            src_cur.execute(payload['stmnt'], params)
+            has_rows = False
+            batch_rows = 0
+            last_row = None
+            # add_metric(session, 
+            #             'batch',
+            #             {
+            #                 "duration": round(time.perf_counter() - start_time, 2),
+            #                 "batch_size" : round(get_object_size_mb(rows), 2),
+            #                 "rows" : len(rows)
+            #             })
+            add_tempdb_log(None, 'before insert chunks', guid, dst_cur)
+            print('next batch')
+            start_time = time.perf_counter()
+            for chunk in get_data_chunks(src_cur, 50000):
+                has_rows = True
+                batch_rows += len(chunk)
+                last_row = chunk[-1]
+                dst_cur.executemany(get_sql_statements('pg_populate_factstg.sql')[0], 
+                    [row[:-2] for row in chunk])
+                add_metric(session,
+                        'insert batch',
+                        {
+                            "duration": round(time.perf_counter() - start_time, 2),
+                            "batch_size" : round(get_object_size_mb(chunk), 2),
+                            "rows" : len(chunk)
+                        })
+            add_tempdb_log(None, 'after insert chunks', guid, dst_cur)
+            if not has_rows: break    
+            total_rows += batch_rows
+            last_key1, last_key0 = last_row[-2:]
+    add_log(session, 'populate fact stg', 'finish')
+    return total_rows
+    # # dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
+    # #                 (payload['df'], payload['dt'], payload['idx']))
+    # dc.commit()
+    # add_log(session, 'upload', 'start bcp')
+    # try:
+    #     result = run_bcp_import(path, f'ZLSF_FACT_STG')
+    #     if result:
+    #         for entry in result.strip().splitlines()[-3:]:
+    #             add_log(session, 'bcp results', entry)
+    #     add_log(session, 'upload', 'finish bcp')
+    #     return total_rows
+    # finally:
+    #     pass
+    #     # rm(path)
 def upload_ft(period_from: str, period_to: str, idx):
     upd_cp = cp_struct.copy()
     session = session_container.get()

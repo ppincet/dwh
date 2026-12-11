@@ -160,7 +160,7 @@ create table ZBFTDEP(
 drop table if exists ZBFTREP01;
 create table ZBFTREP01 (
     ZBWAGTP char(34),
-    [0COMP_CODE] date,
+    [0COMP_CODE] char(34),
     ZBFT074 char(34),
     [0CALMONTH] date,
     ZBFTDEP char(34),

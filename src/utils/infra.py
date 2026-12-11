@@ -20,6 +20,24 @@ def get_object_size_mb(obj):
         return size
     return inner(obj) / (1024 * 1024)
 
+def run_bcp_core(cmd: dict):
+    result = subprocess.run(
+        cmd,
+        stdout=subprocess.PIPE,  
+        stderr=subprocess.PIPE,  
+        text=True,  
+        encoding="cp866",  
+    )
+   
+    if result.returncode == 0:
+        return result.stdout
+    else:
+        error_msg = (
+            f"bcp failed for file {csv_filepath}\n"
+            f"STDERR: {result.stderr}\n"
+            f"STDOUT: {result.stdout}"
+        )
+        raise RuntimeError(error_msg)
 def run_bcp_bin(
     file_path: str,
     batch_size: int,
@@ -52,24 +70,7 @@ def run_bcp_bin(
         "-e", "./logs/bcp_error_rows.err",
         *extra_flags
     ] 
-    # return
-    result = subprocess.run(
-        cmd,
-        stdout=subprocess.PIPE,  
-        stderr=subprocess.PIPE,  
-        text=True,  
-        encoding="cp866",  
-    )
-        
-    if result.returncode == 0:
-        return result.stdout
-    else:
-        error_msg = (
-            f"bcp failed for file {file_path}\n"
-            f"STDERR: {result.stderr}\n"
-            f"STDOUT: {result.stdout}"
-        )
-        raise RuntimeError(error_msg)
+    run_bcp_core(cmd)
 
 def run_bcp_import(
     csv_filepath: str,
@@ -95,22 +96,25 @@ def run_bcp_import(
         "-m", "1",
         *extra_args
     ]
+    run_bcp_core(cmd)
 
-    result = subprocess.run(
-        cmd,
-        stdout=subprocess.PIPE,  
-        stderr=subprocess.PIPE,  
-        text=True,  
-        encoding="cp866",  
-    )
-   
-    if result.returncode == 0:
-        return result.stdout
-    else:
-        error_msg = (
-            f"bcp failed for file {csv_filepath}\n"
-            f"STDERR: {result.stderr}\n"
-            f"STDOUT: {result.stdout}"
-        )
-        raise RuntimeError(error_msg)
+def get_fmt(
+    fmt_filepath:str,
+    table_name: str
+):
     
+    cmd = [
+        "bcp", table_name,
+        "format", "nul",
+        "-c",
+        "-t", delimiter,
+        "-r", crlf,
+        "-f", fmt_filepath,
+        "-S", settings.DST_SRV,
+        "-d", settings.DST_DB,
+        "-U", settings.DST_USR,
+        "-P", settings.DST_PWD,
+    ]
+    run_bcp_core(cmd)
+    
+

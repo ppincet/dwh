@@ -3,6 +3,7 @@
 		s.key0 DS,
     	ssku.key0 SID,
 		ssku.barcode_idbarcode_sku BARC,  
+		-- cast(DS as character varying(20)) || '-' || cast(SID as character varying(20)) SYNT,
 		-- l.saleledger_quantity_saleledger N_MAT,
 		cast(lb.saleledger_cost_saleledger_batch as numeric(18,4)) N_MAT,
 		cast(coalesce(stock_netweight_sku * saleledger_cost_saleledger_batch, 0) as decimal(18,4)) NETW,
@@ -20,8 +21,8 @@
 				else 0
 			end as integer) ISRET,
 		cast(case when l.saleledger_description_saleledger = 'Возврат за день'
-				then 581 
-				else 580
+				then 580 
+				else 581
 			end as bigint) OP,
       	0 idx,
 		lb.key1,
