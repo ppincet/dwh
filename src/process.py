@@ -115,7 +115,8 @@ def start_etl(lg_lvl) -> None:
         # update_refs()
         # result = upload_docs()
         # result = get_fact_table()
-        upload_lsf_ft('2026-11-01', '2026-11-01')
+        # upload_lsf_ft('2026-11-01', '2026-11-01')
+        common.get_current_period()
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)

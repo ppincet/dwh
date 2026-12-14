@@ -306,9 +306,9 @@ def get_next_id(max_bytes: bytes) -> bytes:
 
 def get_rolling_window(
     window_name: str, 
-    config_file: str | Path = f'{CONFIG_DIR}/rolling_windows.json'
+    config_file: str | Path = CONFIG_DIR/'rolling_windows.json'
 ) -> tuple[datetime.datetime, datetime.datetime]:
-    with Path(config_file).open('r', encoding='utf-8') as f:
+    with config_file.open('r', encoding='utf-8') as f:
         config = json.load(f)
         window_data = next((w for w in config.get("windows", []) if w["name"] == window_name), None)
         months_back = window_data["months back"]
@@ -365,4 +365,9 @@ def convert_hex_to_bytes(val: str) -> bytes:
     if val_str.startswith('0x') or val_str.startswith('0X'):
         val_str = val_str[2:]
     return bytes.fromhex(val_str)
+def get_current_period() -> tuple[datetime.date, datetime.date]:
+    periods_path = CONFIG_DIR/'periods.json'
+    payload = json.loads(periods_path.read_text(encoding="utf-8"))
+    print(payload['uom'])
+
 #endregion
