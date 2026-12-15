@@ -13,6 +13,7 @@ select
     stock_name_city
 from stock_city
 --- --[2] insert part
+truncate table ZLSF_CITY;
 insert ZLSF_CITY (
     ZID,
     ZREG,

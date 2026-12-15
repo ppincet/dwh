@@ -25,6 +25,7 @@ select
 	stock_name_group
 from stock_group
 --- --[2]insert part
+truncate table ZLSF_GRP;
 insert ZLSF_GRP (
     ZID,
     ZGRLVL,

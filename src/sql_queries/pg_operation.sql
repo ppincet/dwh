@@ -14,6 +14,7 @@ select key0,
 from operation_operation
 
 ---  --[2] insert part
+truncate table ZLSF_OPERATION;
 insert ZLSF_OPERATION (
     ZID,
     ZOPERATION,

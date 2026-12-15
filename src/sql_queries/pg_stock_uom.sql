@@ -9,3 +9,14 @@ create table ZLSF_UOM (
 
 --- --[1] select part
 select 
+    key0,
+    stock_name_uom,
+    stock_shortname_uom
+from stock_uom
+--- --[2] insert part
+truncate table ZLSF_UOM;
+insert ZLSF_UOM (
+    ZID,
+    ZNAME,
+    ZSNAME
+) values (?, ?, ?)

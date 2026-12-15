@@ -53,6 +53,7 @@ join store_store ss on sds.store_store_departmentstore = ss.key0
 left join filtered f on sds.key0= f.key0 and f.rn = 1
 
 --- --[2] insert part
+truncate table ZLSF_DPT;
 insert ZLSF_DPT (
     ZID, ZDEPID, ZSTRID, ZDEP, ZDEPTYP, ZADDR, 
     ZDEPCITY, ZDEPDITR, ZDEPREG, ZOPND, 
