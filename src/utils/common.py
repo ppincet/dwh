@@ -1,4 +1,5 @@
 import datetime
+import calendar
 import pandas as pd
 import uuid
 from utils.constants.log_levels import SUCCESS, WARNING, EXCEPTION
@@ -304,6 +305,8 @@ def get_next_id(max_bytes: bytes) -> bytes:
     next_int = current_int + 1
     return next_int.to_bytes(16, byteorder='big')
 
+def _parse_yyyymmdd(value: str) -> datetime.date:
+    return datetime.date(int(value[0:4]), int(value[4:6]), int(value[6:8]))
 def get_rolling_window(
     window_name: str, 
     config_file: str | Path = CONFIG_DIR/'rolling_windows.json'

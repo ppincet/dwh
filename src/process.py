@@ -103,7 +103,7 @@ def upload_lsf_ft(period_from: str, period_to: str):
     db_helper.upload_ft(period_from, period_to, 0)
     db_helper.upload_ft(period_from, period_to, 1)
     prepare_group()
-    group_lsf(perod_from, period_to)
+    group_lsf(period_from, period_to)
 
 @persist_audit_trail
 @process_task('ETL PROC')
