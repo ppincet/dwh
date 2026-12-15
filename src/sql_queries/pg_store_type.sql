@@ -21,6 +21,7 @@ select
     store_name_storetype
 from store_storetype
 --- --[2] insert part
+truncate table ZLSF_STRTYP;
 insert ZLSF_STRTYP (
     ZKEY0,
     ZSTR_CSTOR,
