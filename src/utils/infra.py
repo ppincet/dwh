@@ -7,22 +7,19 @@ import smtplib
 
 def send_email(content: dict):
     msg = EmailMessage()
-    lines = [f"{key}: {value}" for key, value in content.items()]
-    msg.set_content("\n".join(lines))
-
+    msg['Subject'] = str(content.get("Subject"))
+    msg['From'] = str(content.get("From"))
+    msg['To'] = str(content.get("To"))
+    
     smtp_host = settings.SMTP_SRVR
     smtp_port = settings.SMTP_PORT
     username = settings.SMTP_USR
     password = settings.SMTP_PWD
 
     with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
-        print('before ehlo')
         server.ehlo()
-        print('after ehlo')
         server.starttls()
-        print('after strtttls')
         server.ehlo()
-        print('after ehlo')
         server.login(username, password)
         server.send_message(msg)
 
