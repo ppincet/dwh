@@ -405,8 +405,6 @@ def get_current_period(source: str) -> tuple[date, date] | None:
        json.dumps(payload, ensure_ascii=False, indent=4) + "\n",
         encoding="utf-8",
     )
-    print(payload)
-    print(d, target_d)
     return (d, target_d)
 
 #endregion

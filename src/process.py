@@ -11,22 +11,21 @@ from utils.decorators import process_task, retry_srv, persist_audit_trail
 import json
 
 
-@persist_audit_trail
-@process_task('HISTORICAL DATA')
+# @persist_audit_trail
+# @process_task('HISTORICAL DATA')
 def upload_history(src: str):
     if src == 'lsf':
         for i in range(1,15):
-            print(i)
             res = common.get_current_period(src)
-            print(f'res:{res}')
+            print(f'from process : res:{res}')
             if res == None:
-                    send_email(
-                        {'Subject' : f'task for {src} is out of scope',
-                         'From' : 'it.aibi@santaretail.by',
-                         'To': 'vashkevich.pavel@santa.by'
-                         }
-                    )
-            break
+                send_email(
+                    {'Subject' : f'task for {src} is out of scope',
+                    'From' : 'it.aibi@santaretail.by',
+                    'To': 'vashkevich.pavel@santa.by'
+                    }
+                )
+                break
 @persist_audit_trail
 @process_task('global')
 def perform_global():

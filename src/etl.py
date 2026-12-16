@@ -47,7 +47,7 @@ def history_upload(
     src: Literal['odinass', 'lsf'] = typer.Option(
         "lsf",
         "--src-type",
-        help="Source system type (odinass or lsf(default)). "
+        help="Source system type"
     )
 ):
     '''
