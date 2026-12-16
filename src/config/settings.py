@@ -31,4 +31,8 @@ else:
     RETRY_DELAY = int(os.environ['RETRY_DELAY'])
     BATCH_SIZE = int(os.environ['BATCH_SIZE'])
     SHARE_PATH = os.environ['SHARE_PATH']
+    SMTP_SRVR = os.environ['SMTP_SRVR']
+    SMTP_PORT = int(os.environ['SMTP_PORT'])
+    SMTP_USR = os.environ['SMTP_USR']
+    SMTP_PWD = os.environ['SMTP_PWD']
    

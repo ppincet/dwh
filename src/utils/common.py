@@ -1,4 +1,4 @@
-import datetime
+from datetime import date, datetime, timedelta, time
 import calendar
 import pandas as pd
 import uuid
@@ -190,7 +190,7 @@ def create_session(command: str = "DEFAULT", parent_session_id: str = None) -> d
         "parent_session_id": parent_session_id,
         "command": command,
         "status": "RUNNING",
-        "start_time": datetime.datetime.now().isoformat(),
+        "start_time": datetime.now().isoformat(),
         "end_time": None,
         "metrics": [],
         "logs": []
@@ -270,26 +270,26 @@ def to_opt_str(val: object) -> str | None:
         return None
     s = str(val).strip()
     return s if s else None
-def parse_date_range(date_str: str, odinass: bool = True) -> tuple[datetime.datetime, datetime.datetime]:
+def parse_date_range(date_str: str, odinass: bool = True) -> tuple[datetime, datetime]:
     # to 2: add, fill & use json
     date_str = date_str.strip()
     parts = [p.strip() for p in date_str.split('-')]
     
     if '-' not in date_str:
-        start = datetime.datetime.strptime(date_str, '%Y%m%d')
+        start = datetime.strptime(date_str, '%Y%m%d')
         end = start.replace(hour=23, minute=59, second=59)
     else:
         left, right = parts[0], parts[1]
         
         if not left and right:
-            start = datetime.datetime(2001 if odinass else 1753, 1, 1, 0, 0, 0)
-            end = datetime.datetime.strptime(right, '%Y%m%d').replace(hour=23, minute=59, second=59)
+            start = datetime(2001 if odinass else 1753, 1, 1, 0, 0, 0)
+            end = datetime.strptime(right, '%Y%m%d').replace(hour=23, minute=59, second=59)
         elif left and not right:
-            start = datetime.datetime.strptime(left, '%Y%m%d')
-            end = datetime.datetime.now().replace(hour=23, minute=59, second=59)
+            start = datetime.strptime(left, '%Y%m%d')
+            end = datetime.now().replace(hour=23, minute=59, second=59)
         else:
-            start = datetime.datetime.strptime(left, '%Y%m%d')
-            end = datetime.datetime.strptime(right, '%Y%m%d').replace(hour=23, minute=59, second=59)
+            start = datetime.strptime(left, '%Y%m%d')
+            end = datetime.strptime(right, '%Y%m%d').replace(hour=23, minute=59, second=59)
     if odinass:
         if left or '-' not in date_str:
             start = start.replace(year=start.year + 2000)
@@ -305,58 +305,60 @@ def get_next_id(max_bytes: bytes) -> bytes:
     next_int = current_int + 1
     return next_int.to_bytes(16, byteorder='big')
 
-def _parse_yyyymmdd(value: str) -> datetime.date:
-    return datetime.date(int(value[0:4]), int(value[4:6]), int(value[6:8]))
+def _parse_yyyymmdd(value: str) -> date:
+    return date(int(value[0:4]), int(value[4:6]), int(value[6:8]))
 def get_rolling_window(
     window_name: str, 
     config_file: str | Path = CONFIG_DIR/'rolling_windows.json'
-) -> tuple[datetime.datetime, datetime.datetime]:
+) -> tuple[datetime, datetime]:
     with config_file.open('r', encoding='utf-8') as f:
         config = json.load(f)
         window_data = next((w for w in config.get("windows", []) if w["name"] == window_name), None)
         months_back = window_data["months back"]
         days_ago = window_data["days ago"]
         is_odinass = (window_name == "odinass")
-        today = datetime.datetime(2027,1,1,0,0,0)
-        # today = datetime.date.today()
+        # today = datetdatetime(2027,1,1,0,0,0)
+        today = date.today()
         year = today.year
         month = today.month - months_back
         while month <= 0:
             month += 12
             year -= 1
-        start_date = datetime.datetime(year, month, 1, 0, 0, 0)
-        target_end_date = today - datetime.timedelta(days=days_ago)
-        exclusive_end_date = target_end_date + datetime.timedelta(days=1)
-        end_date = datetime.datetime.combine(exclusive_end_date, datetime.time.min)
+        start_date = datetime(year, month, 1, 0, 0, 0)
+        target_end_date = today - timedelta(days=days_ago)
+        exclusive_end_date = target_end_date + timedelta(days=1)
+        end_date = datetime.combine(exclusive_end_date, datetime.time.min)
         if is_odinass:
             start_date = start_date.replace(year=start_date.year + 2000)
             end_date = end_date.replace(year=end_date.year + 2000)
+        print(f'{start_date}, {end_date}')
         return start_date, end_date
 
-def get_rolling_window_standard(is_odinass: bool, delta: int = 1) -> tuple[datetime.datetime, datetime.datetime]:
+def get_rolling_window_standard(is_odinass: bool = True, delta: int = 1) -> tuple[datetime, datetime]:
     """returns back a tuple with 1st day at midnight of prev month & current day at the end of day for odinass
         and day before at midnight and current end of day for lsf
         Args:
             is_odinass (bool): represents odinass year offset flag.
             delta (int): represents days delta
         Returns:
-            tuple[datetime.datetime, datetime.datetime]: a tuple containing start_date and end_date.
+            tuple[datetime, datetime]: a tuple containing start_date and end_date.
     """
-    today = datetime.date.today()
+    today = date.today()
     first_of_this_month = today.replace(day=1)
     first_of_prev_month_date = (
-        first_of_this_month - datetime.timedelta(delta)
+        first_of_this_month - timedelta(delta)
     ).replace(day=1)
-    start_date = datetime.datetime.combine(
-        first_of_prev_month_date, datetime.time.min
+    start_date = datetime.combine(
+        first_of_prev_month_date, time.min
     )
-    end_date = datetime.datetime.combine(
-        today + datetime.timedelta(delta), datetime.time.min
+    end_date = datetime.combine(
+        today + timedelta(delta), time.min
     )
 
     if is_odinass:
         start_date = start_date.replace(year=start_date.year + 2000)
         end_date = end_date.replace(year=end_date.year + 2000)
+    print(f'{start_date}, {end_date}')
     return start_date, end_date
 
 def convert_hex_to_bytes(val: str) -> bytes:
@@ -368,9 +370,43 @@ def convert_hex_to_bytes(val: str) -> bytes:
     if val_str.startswith('0x') or val_str.startswith('0X'):
         val_str = val_str[2:]
     return bytes.fromhex(val_str)
-def get_current_period() -> tuple[datetime.date, datetime.date]:
+def _shift_months_end(base_date: date, delta_months: int) -> date:
+    month_index = (base_date.month - 1) + delta_months
+    target_year = base_date.year + (month_index // 12)
+    target_month = (month_index % 12) + 1
+    last_day = calendar.monthrange(target_year, target_month)[1]
+    return date(target_year, target_month, last_day)
+def _compute_target_date(start_d: date, uom: str, delta: int) -> date:
+    if uom == "day":
+        return start_d + timedelta(days=delta)
+    month_multipliers = {
+        "month": 1,
+        "quarter": 3,
+        "year": 12,
+    }
+    if uom in month_multipliers:
+        return _shift_months_end(start_d, delta * month_multipliers[uom] - 1)
+
+def get_current_period(source: str) -> tuple[date, date] | None:
     periods_path = CONFIG_DIR/'periods.json'
     payload = json.loads(periods_path.read_text(encoding="utf-8"))
-    print(payload['uom'])
+    data = payload[source]
+    t_d = _parse_yyyymmdd(data['terminal_date'])
+    d = _parse_yyyymmdd(data['current_date'])
+    if d >= t_d:
+        return None
+    uom = data["uom"].strip().lower()
+    delta = int(data["delta"])
+    target_d = _compute_target_date(d, uom, delta)
+    target_d = min(target_d, t_d)
+    next_start_d = target_d + timedelta(days=1)
+    data["current_date"] = next_start_d.strftime("%Y%m%d")
+    periods_path.write_text(
+       json.dumps(payload, ensure_ascii=False, indent=4) + "\n",
+        encoding="utf-8",
+    )
+    print(payload)
+    print(d, target_d)
+    return (d, target_d)
 
 #endregion

@@ -42,6 +42,18 @@ def daily(log_type: Optional[str] = typer.Option(
         # process.get_fact_table('20260101-20261130')
         # process.update_refs()
         process.start_etl(log_type)
+@app.command()
+def history_upload(
+    src: Literal['odinass', 'lsf'] = typer.Option(
+        "lsf",
+        "--src-type",
+        help="Source system type (odinass or lsf(default)). "
+    )
+):
+    '''
+    uploads history data
+    '''
+    process.upload_history(src)
 
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def custom(

@@ -1,6 +1,14 @@
 {
-    "uom": "month",
-    "delta": "1",
-    "current_date": "20260101",
-    "terminal_date": "20261201"
+    "lsf": {
+        "uom": "month",
+        "delta": "1",
+        "current_date": "20261201",
+        "terminal_date": "20261201"
+    },
+    "odinass": {
+        "uom": "month",
+        "delta": "6",
+        "current_date": "20260801",
+        "terminal_date": "20261201"
+    }
 }

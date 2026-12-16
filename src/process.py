@@ -3,6 +3,7 @@ from utils import db_helper, common
 from utils.constants.log_levels import FINEST, INFO, SUCCESS, WARNING, EXCEPTION
 from utils.constants.log_levels import MODE_FULL, MODE_MEDIUM, MODE_SUCCESS
 from config.settings import RETRY_DELAY, MAX_RETRIES
+from utils.infra import send_email
 from typing import List, Dict, Optional
 import importlib
 from utils.common import session_container, get_rolling_window,to_opt_str
@@ -10,6 +11,22 @@ from utils.decorators import process_task, retry_srv, persist_audit_trail
 import json
 
 
+@persist_audit_trail
+@process_task('HISTORICAL DATA')
+def upload_history(src: str):
+    if src == 'lsf':
+        for i in range(1,15):
+            print(i)
+            res = common.get_current_period(src)
+            print(f'res:{res}')
+            if res == None:
+                    send_email(
+                        {'Subject' : f'task for {src} is out of scope',
+                         'From' : 'it.aibi@santaretail.by',
+                         'To': 'vashkevich.pavel@santa.by'
+                         }
+                    )
+            break
 @persist_audit_trail
 @process_task('global')
 def perform_global():
