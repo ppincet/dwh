@@ -126,10 +126,10 @@ def manage_refs(
     '''
         references management
     '''
-    print('inside')
-    print(src_type)
-    print(ref_list)
-    print(action)
+    # print('inside')
+    # print(src_type)
+    # print(ref_list)
+    # print(action)
     refs = []
     views = []
     if ref_list:
@@ -138,7 +138,7 @@ def manage_refs(
         views = [item.strip() for item in view_list.split(",") if item.strip()]
     content = dict(zip_longest(refs, views, fillvalue=None))
     if src_type == 'lsf':
-        print(refs)
+        process.lsf_manual_man(refs, mode)
     if src_type == 'odinass':
         # parse_ref_list(ref_list)
         print('check numbers')

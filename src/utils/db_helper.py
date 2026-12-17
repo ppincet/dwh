@@ -645,11 +645,12 @@ def init_subkonto():
 
 #endregion
 #region lsf
-def upload_lsf_ref(ref : str) -> None:
+def upload_lsf_ref(ref : str, mode: str) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         statements = get_sql_statements(f'pg_{ref}.sql')
-        dst_cur.execute(statements[0])
+        if mode == 'create':
+            dst_cur.execute(statements[0])
         src_cur.execute(statements[1])
         dst_cur.fast_executemany = True
         for chunk in get_data_chunks(src_cur, 10000):

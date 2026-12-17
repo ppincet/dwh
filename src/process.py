@@ -51,10 +51,6 @@ def perform_global():
 def manual(period:str):
     print(common.parse_date_range(period))
 
-
-@persist_audit_trail
-@process_task('manage lsf ref')
-def man
 @persist_audit_trail
 @process_task('update refs')
 def update_refs():
@@ -167,13 +163,20 @@ def upload_docs() -> None:
     # db_helper.upload_docs('40260101', '40261130')
     # db_helper.upload_docs(*common.get_rolling_window_standard(True))
 
-@process_task()
-def manage_lsf_refs(content: Dict[str], mode: str, start: str = 'manual', ) -> None:
+@process_task('manage lsf refs')
+def manage_lsf_refs(content: List[str], mode: str, start: str = 'manual', ) -> None:
     session = session_container.get()
-    for k, v in content.items():
-        if start == 'manual': print(k)
-        # db_helper.upload_lsf_ref(k, mode)
-        if start == 'manual': print(f'{k} - done')
-    
+    for item in content:
+        if start == 'manual': 
+            print(item)
+        else:
+            add_log(session, 'manage lsf ref', f'{mode} {item}')
+        # db_helper.upload_lsf_ref(item, mode)
+        if start == 'manual': print(f'{item} - done')
+        else:
+            add_log(session,'manage lsf ref', f'{item} - done')
+
+def lsf_manual_man(content: List[str], mode: str, start: str = 'manual'):
+    manage_lsf_refs(content, mode)
     
 
