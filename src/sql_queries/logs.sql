@@ -1,4 +1,4 @@
---- -- session part
+--- -- [0] session part
 insert ZSESSION (
     [ID],
     [PARENTID],
@@ -10,5 +10,5 @@ insert ZSESSION (
 values (?, ?, ?, ?, ?, ?)
 
 
---- -- log part
---- -- metric part
+--- -- [1] log part
+--- -- [2] metric part

@@ -25,7 +25,8 @@ create table ZMETRIC (
     SESSIONID UNIQUEIDENTIFIER not null,
     COMMAND varchar(50),
     ENTRY varchar(50),
-    DURATION bigint,
+    SIZE decimal(12, 3),
+    DURATION decimal(12, 3),
     ROWS bigint
 )
 

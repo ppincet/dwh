@@ -53,6 +53,9 @@ def manual(period:str):
 
 
 @persist_audit_trail
+@process_task('manage lsf ref')
+def man
+@persist_audit_trail
 @process_task('update refs')
 def update_refs():
     try:
@@ -161,14 +164,16 @@ def upload_docs() -> None:
             None.
     """
     session = session_container.get()
-    db_helper.upload_docs('40260101', '40261130')
+    # db_helper.upload_docs('40260101', '40261130')
     # db_helper.upload_docs(*common.get_rolling_window_standard(True))
+
 @process_task()
-def create_lsf_ref(content: Dict[str, Optional[str]]) -> None:
+def manage_lsf_refs(content: Dict[str], mode: str, start: str = 'manual', ) -> None:
     session = session_container.get()
     for k, v in content.items():
-        print(k)
-        db_helper.upload_lsf_ref(k)
+        if start == 'manual': print(k)
+        # db_helper.upload_lsf_ref(k, mode)
+        if start == 'manual': print(f'{k} - done')
     
     
 

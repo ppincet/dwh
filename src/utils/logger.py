@@ -12,7 +12,7 @@ audit_logger.setLevel(logging.INFO)
 audit_logger.propagate = False 
 
 handler = RotatingFileHandler(
-    filename=f'{Path(__file__).resolve().parent.parent.parent}/logs/etl_audit.log', 
+    filename=Path(__file__).resolve().parent.parent.parent/'logs/etl_audit.log', 
     maxBytes=5 * 1024 * 1024, # 5 MB
     backupCount=5, 
     encoding="utf-8"

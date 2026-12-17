@@ -10,7 +10,7 @@ app = typer.Typer(
     help="CLI Engine ", add_completion=False
 )
 
-def parse_ref_list(value: str) -> list[int]:
+def parse_odinass_list(value: str) -> list[int]:
     try:
         return [int(item.strip()) for item in value.split(",") if item.strip()]
     except ValueError:
@@ -69,6 +69,9 @@ def custom(
         help="Name of the method to execute"
         ),
 ):
+    '''
+    runs custom method with args
+    '''
     args = {}
     for item in ctx.args:
         clean_item = item.lstrip("-")
@@ -78,7 +81,7 @@ def custom(
     process.perform_command(module, method, args)
     
 @app.command('manage-refs')
-def mrefs(
+def manage_refs(
     src_type: Literal["odinass", "lsf"] = typer.Option(
         "odinass",
         "--src-type",
@@ -89,7 +92,6 @@ def mrefs(
     ref_list: Optional[str] = typer.Option(
         ...,
         "--ref-list",
-        # callback=parse_ref_list,
         help = ("Comma-separated list of refs"
                 "Note: 'lsf' follows its own processing flow; see docs."),
     ),
@@ -114,10 +116,10 @@ def mrefs(
             "--view-only",
             help="init mode (both, refs, view)"
         ),
-    action: str = typer.Option(
+    action: Literal["create", "update"] = typer.Option(
         ...,
-        "--update",
-        "--create",
+        "--action",
+    
         help="action - create or update"
     ),
 ):
@@ -128,9 +130,17 @@ def mrefs(
     print(src_type)
     print(ref_list)
     print(action)
-
+    refs = []
+    views = []
+    if ref_list:
+        refs = [item.strip() for item in ref_list.split(",") if item.strip()]
+    if view_list:
+        views = [item.strip() for item in view_list.split(",") if item.strip()]
+    content = dict(zip_longest(refs, views, fillvalue=None))
+    if src_type == 'lsf':
+        print(refs)
     if src_type == 'odinass':
-        parse_ref_list(ref_list)
+        # parse_ref_list(ref_list)
         print('check numbers')
          
 @app.command()
