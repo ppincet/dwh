@@ -1,7 +1,8 @@
 # main entry point
 import typer
 import process
-import sys
+# import sys
+# from utils.constants.common import MANUAL_START
 from typing import Optional, Literal
 from itertools import zip_longest
 
@@ -10,11 +11,15 @@ app = typer.Typer(
     help="CLI Engine ", add_completion=False
 )
 
-def parse_odinass_list(value: str) -> list[int]:
-    try:
-        return [int(item.strip()) for item in value.split(",") if item.strip()]
-    except ValueError:
-        raise typer.BadParameter('comma separated list of numbers is expected')
+# def parse_odinass_list(value: str) -> list[int]:
+#     '''
+#         due to refernce table in odinass looks like _Reference113
+#         we need to validate that each item is an int
+#     '''
+#     try:
+#         return [int(item.strip()) for item in value.split(",") if item.strip()]
+#     except ValueError:
+#         raise typer.BadParameter('comma separated list of numbers is expected')
 
 @app.command()
 def manual(period: str = typer.Option(
@@ -138,7 +143,7 @@ def manage_refs(
         views = [item.strip() for item in view_list.split(",") if item.strip()]
     content = dict(zip_longest(refs, views, fillvalue=None))
     if src_type == 'lsf':
-        process.lsf_manual_man(refs, mode)
+        process.lsf_manual_man(refs, action)
     if src_type == 'odinass':
         # parse_ref_list(ref_list)
         print('check numbers')

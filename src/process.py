@@ -1,7 +1,7 @@
 import datetime
 from utils import db_helper, common
-from utils.constants.log_levels import FINEST, INFO, SUCCESS, WARNING, EXCEPTION
-from utils.constants.log_levels import MODE_FULL, MODE_MEDIUM, MODE_SUCCESS
+from utils.constants.log_levels import FINEST, INFO, SUCCESS, WARNING, EXCEPTION, MODE_FULL, MODE_MEDIUM, MODE_SUCCESS
+from utils.constants.common import MANUAL_START, BOT_START, MODE_CREATE, MODE_UPDATE
 from config.settings import RETRY_DELAY, MAX_RETRIES
 from utils.infra import send_email
 from typing import List, Dict, Optional
@@ -9,6 +9,11 @@ import importlib
 from utils.common import session_container, get_rolling_window,to_opt_str
 from utils.decorators import process_task, retry_srv, persist_audit_trail
 import json
+
+ACTION_MAP: dict[str, int] = {
+    "create": MODE_CREATE,
+    "update": MODE_UPDATE,
+}
 
 
 # @persist_audit_trail
@@ -87,9 +92,6 @@ def create_refs(content: Dict[str, Optional[str]], aliases_only: bool, view_only
     except Exception as e:
         common.add_log(session, 'refs/views creation', e, EXCEPTION)
         raise
-
-
-
 @retry_srv(MAX_RETRIES, RETRY_DELAY)
 @process_task('GET ODINASS FACT')
 def get_fact_table(period: str, mode: str) -> None:
@@ -164,19 +166,19 @@ def upload_docs() -> None:
     # db_helper.upload_docs(*common.get_rolling_window_standard(True))
 
 @process_task('manage lsf refs')
-def manage_lsf_refs(content: List[str], mode: str, start: str = 'manual', ) -> None:
+def manage_lsf_refs(content: List[str], action: int, start: str = BOT_START) -> None:
     session = session_container.get()
     for item in content:
-        if start == 'manual': 
+        if start == MANUAL_START: 
             print(item)
         else:
-            add_log(session, 'manage lsf ref', f'{mode} {item}')
-        # db_helper.upload_lsf_ref(item, mode)
-        if start == 'manual': print(f'{item} - done')
+            common.add_log(session, 'manage lsf ref', f'{action} {item}')
+        db_helper.upload_lsf_ref(item, action)
+        if start == MANUAL_START: print(f'{item} - done')
         else:
-            add_log(session,'manage lsf ref', f'{item} - done')
+            common.add_log(session,'manage lsf ref', f'{item} - done')
 
-def lsf_manual_man(content: List[str], mode: str, start: str = 'manual'):
-    manage_lsf_refs(content, mode)
+def lsf_manual_man(content: List[str], action: int):
+    manage_lsf_refs(content, ACTION_MAP[action], MANUAL_START)
     
 

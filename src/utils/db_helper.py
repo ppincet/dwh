@@ -11,7 +11,7 @@ import traceback
 # from sqlalchemy import create_engine, Table, MetaData
 from contextlib import contextmanager
 from utils.constants.log_levels import EXCEPTION, SUCCESS, INFO, FINEST
-from utils.constants.common import META_DIR, SRC_DIR, SRC_BOTH, SRC_DST, SRC_SRC
+from utils.constants.common import META_DIR, SRC_DIR, SYS_BOTH, SYS_SRC, MODE_CREATE
 from utils.infra import run_bcp_import, get_object_size_mb, run_bcp_bin
 from pathlib import Path
 
@@ -69,7 +69,7 @@ def get_conn_strings():
     }
 
 @contextmanager
-def get_system_cursors(src: str = 'src_lsf', mode : int = SRC_BOTH):
+def get_system_cursors(src: str = 'src_lsf', mode : int = SYS_BOTH):
     session = session_container.get()
     src_conn = None
     src_cursor = None
@@ -77,8 +77,8 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = SRC_BOTH):
     dst_cursor = None
     
     if session: add_log(session, f'get system cursors. mode {mode}', 'start', FINEST)
-    need_src = bool(mode & SRC_SRC)       
-    need_dst = bool(mode & SRC_DST)
+    need_src = bool(mode & SYS_SRC)       
+    need_dst = bool(mode & SYS_BOTH)
     try:
         conn_strings = get_conn_strings()
         if need_dst:
@@ -105,7 +105,7 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = SRC_BOTH):
         if dst_conn: dst_conn.close()
 def flush_log_db(logs: dict[list]):
     pass
-    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         statements = get_sql_statements('logs.sql')
 
         
@@ -357,7 +357,7 @@ def create_schema():
     # create facts 
     # create docs
 def upload_mgm_ref(ref_name: str):
-    with get_system_cursors(mode=SRC_DST) as (_, dst_cursor):
+    with get_system_cursors(mode=SYS_BOTH) as (_, dst_cursor):
         dst_cursor.execute(f'truncate table {ref_name};')
         dst_cursor.commit()
         run_bcp_import(
@@ -379,7 +379,7 @@ def backup_subkonto():
 def restore_subkonto():
     session = session_container.get()
     add_log(session, 'restore subkonto', 'prepare')
-    with get_system_cursors(mode = SRC_DST) as (_, dst_cursor):
+    with get_system_cursors(mode = SYS_BOTH) as (_, dst_cursor):
         dst_cursor.execute(f'truncate table {ZSUBKONTO}')
         dst_cursor.execute(f"ALTER INDEX UIX_Z_SUBKONTO_Type_Ref ON {ZSUBKONTO} DISABLE;")
         dst_cursor.commit()
@@ -581,7 +581,7 @@ def upload_docs(p_from: str, p_to: str) -> None:
                 dst_cursor.executemany(stmnts[1],chunk)
             add_log(session, 'upload docs', f'Z{doc.upper(): done}')
 def populate_enums_rc():
-    with get_system_cursors(mode = SRC_DST) as (_, dst_cur):
+    with get_system_cursors(mode = SYS_BOTH) as (_, dst_cur):
         statements = get_sql_statements('enums.sql')
         dst_cur.fast_executemany = True
         dst_cur.execute(statements[0])
@@ -645,12 +645,15 @@ def init_subkonto():
 
 #endregion
 #region lsf
-def upload_lsf_ref(ref : str, mode: str) -> None:
+def upload_lsf_ref(ref : str, mode: int) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         statements = get_sql_statements(f'pg_{ref}.sql')
-        if mode == 'create':
+        print(f'ref:{ref}, mode: {mode}')
+        if mode == MODE_CREATE:
+            print('full')
             dst_cur.execute(statements[0])
+        return
         src_cur.execute(statements[1])
         dst_cur.fast_executemany = True
         for chunk in get_data_chunks(src_cur, 10000):
@@ -668,7 +671,7 @@ def upload_core(payload) -> int:
     add_log(session, 'populate fact stg', 'start')
     # rm(path)
     # with open(path, mode="w", encoding="utf-8", newline="") as f:
-    with get_system_cursors('src_lsf', SRC_BOTH) as (src_cur, dst_cur):
+    with get_system_cursors('src_lsf', SYS_BOTH) as (src_cur, dst_cur):
         dst_cur.fast_executemany = True
         while True:
             # if batch_n == 2: raise ConnectionError
@@ -738,13 +741,13 @@ def upload_ft(d_from: date, d_to: date, idx : int):
     # d_from = date.fromisoformat(period_from)
     # d_to = date.fromisoformat(period_to)
     # try: 
-    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         # src_cur.fast_executemany = True
         print(f'enter upload:{idx}')
         cp = get_or_create_checkpoint(dst_cur, 
                                         f'ZFACTLSF{idx}', 
-                                        period_from,   
-                                        period_to) 
+                                        d_from,   
+                                        d_to) 
         
         current_date = cp['last_day'] + timedelta(days=1) if cp['last_day'] else d_from
         total_rows = cp['total_rows']
@@ -798,7 +801,7 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
     d_from = date.fromisoformat(period_from)
     d_to = date.fromisoformat(period_to)
     suffix = "1" if history else ""
-    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         cp = get_or_create_checkpoint(dst_cur, 
                                         'ZFACTLSF-GROUP', 
                                         period_from,   
@@ -841,7 +844,7 @@ def prepare_group(history: bool = False):
     guid = str(uuid.uuid4())
     suffix = "1" if history else ""
     sql_stmnt = f'lsf_idx{suffix}.sql'
-    with get_system_cursors('src_lsf', SRC_DST) as (_, dst_cur):
+    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements(sql_stmnt)[2])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)

@@ -233,6 +233,27 @@ def add_metric(session: dict, step_name: str, metric: dict, level: str = "FINEST
 
 #endregion
 #region tutti
+def parse_odinass_list(value: str) -> list[int] | None:
+    """Parse a comma-separated string of integers.
+
+    Due to reference tables in odinass are looking like `_Reference113`,
+    validate that every non-empty item can be converted to an integer.
+
+    Args:
+        value: Comma-separated string of numbers, e.g. ``"10, 20, 30"``.
+            If ``None`` or not a string, parsing fails and returns ``None``.
+
+    Return:
+        A list of parsed integers if all items are valid integers, or ``None``
+        if the input is invalid, empty, or contains non-integer values.
+    """
+    # just for (tests)
+    if not isinstance(value, str):
+        return None
+    try:
+        return [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError:
+        return None
 def rm(file_name: str):
     Path(file_name).unlink(missing_ok=True)
 def parse_odbc_error(exc: BaseException) -> dict[str, str | None]:
