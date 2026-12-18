@@ -1,7 +1,7 @@
 --- --[0] create part
 drop table if exists ZLSF_UOM;
 create table ZLSF_UOM (
-    ZID bigint primary key,
+    ZID bigint,
     ZNAME nvarchar(50),
     ZSNANE nvarchar(100),
     primary key (ZID)
