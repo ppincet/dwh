@@ -1,0 +1,11 @@
+[2026-11-11 14:55:29] [INFO] Старт проверки отправки почты
+[2026-11-11 14:55:30] [ERROR] etl process failed: CRITICAL: both db & fs failed. fs:!, db::-)
+[2026-11-11 15:16:00] [INFO] Старт проверки отправки почты
+[2026-11-11 15:16:00] [ERROR] etl process failed: Traceback (most recent call last):   File "/home/pvashkevich/projects/dwh/main/src/etl.py", line 3, in <module>     import process   File "/home/pvashkevich/projects/dwh/main/src/process.py", line 2, in <module>     from utils import db_helper, common   File "/home/pvashkevich/projects/dwh/main/src/utils/db_helper.py", line 107     try: IndentationError: unexpected indent
+[2026-11-11 15:16:55] [INFO] Старт проверки отправки почты
+[2026-11-11 15:20:27] [INFO] Старт проверки отправки почты
+[2026-11-11 15:25:06] [INFO] Старт проверки отправки почты
+[2026-11-11 15:27:27] [INFO] Старт проверки отправки почты
+[2026-11-11 15:29:15] [INFO] Старт проверки отправки почты
+[2026-11-11 15:30:45] [INFO] Старт проверки отправки почты
+[2026-11-11 15:31:30] [INFO] Старт проверки отправки почты

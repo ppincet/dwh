@@ -1,6 +1,6 @@
 import pyodbc
 from config import settings
-from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes, rm
+from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes, rm, build_input_sizes, build_sizing
 import pandas as pd
 import re
 import csv
@@ -11,7 +11,7 @@ import traceback
 # from sqlalchemy import create_engine, Table, MetaData
 from contextlib import contextmanager
 from utils.constants.log_levels import EXCEPTION, SUCCESS, INFO, FINEST
-from utils.constants.common import META_DIR, SRC_DIR, SYS_BOTH, SYS_SRC, MODE_CREATE
+from utils.constants.common import META_DIR, SRC_DIR, SYS_BOTH, SYS_SRC, SYS_DST, MODE_CREATE
 from utils.infra import run_bcp_import, get_object_size_mb, run_bcp_bin
 from pathlib import Path
 
@@ -103,12 +103,12 @@ def get_system_cursors(src: str = 'src_lsf', mode : int = SYS_BOTH):
     finally:
         if src_conn: src_conn.close()
         if dst_conn: dst_conn.close()
-def flush_log_db(logs: dict[list]):
-    pass
-    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
+def flush_log_db(logs: dict):
+    with get_system_cursors('src_lsf', SYS_DST) as (_, dst_cur):
         statements = get_sql_statements('logs.sql')
-
-        
+        if logs['sessions']: dst_cur.executemany(statements[0], logs['sessions'])
+        if logs['logs']: dst_cur.executemany(statements[1], logs['logs'])
+        if logs['metrics']: dst_cur.executemany(statements[2], logs['metrics'])    
 def get_sql_statements(file_name: str, splitter:str = '---' ) -> None:
     filepath = f"{SRC_DIR}/sql_queries/{file_name}"
     with open(filepath, 'r', encoding='utf-8') as f:
@@ -648,16 +648,33 @@ def init_subkonto():
 def upload_lsf_ref(ref : str, mode: int) -> None:
     session = session_container.get()
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
+        start_time = time.perf_counter()
         statements = get_sql_statements(f'pg_{ref}.sql')
-        print(f'ref:{ref}, mode: {mode}')
-        if mode == MODE_CREATE:
-            print('full')
-            dst_cur.execute(statements[0])
+        input_sizes = build_input_sizes(build_sizing(statements[0]))
+        print(input_sizes)
+        dst_cur.setinputsizes(input_sizes)
         return
+        dst_cur.fast_executemany = True
+        if mode == MODE_CREATE:
+            add_log(session,'manage lsf ref', f'create {ref}')
+            dst_cur.execute(statements[0])
+            dst_cur.commit()
         src_cur.execute(statements[1])
         dst_cur.fast_executemany = True
-        for chunk in get_data_chunks(src_cur, 10000):
-            dst_cur.executemany(statements[2], chunk)
+
+        try:
+            for chunk in get_data_chunks(src_cur, 50000):
+                print('chunk')
+                dst_cur.executemany(statements[2], chunk)
+                add_metric(session, 'insert records',
+                    {
+                        "duration": round(time.perf_counter() - start_time, 2),
+                        "batch_size" : round(get_object_size_mb(chunk), 2),
+                        "rows" : len(chunk)
+                        })
+        except Exception as e:
+            print(e)
+            raise
             
 def upload_core(payload) -> int:
     guid = str(uuid.uuid4())
@@ -861,6 +878,6 @@ def prepare_upload():
 #endregion
 
 #region tst
-def tst(**kwargs):
+def test(**kwargs):
     print(f'passed: {kwargs}')
 #endregion

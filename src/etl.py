@@ -131,10 +131,7 @@ def manage_refs(
     '''
         references management
     '''
-    # print('inside')
-    # print(src_type)
-    # print(ref_list)
-    # print(action)
+   
     refs = []
     views = []
     if ref_list:

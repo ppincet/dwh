@@ -154,7 +154,7 @@ def perform_command(module_name: str, command: str, args: dict[str, str]) -> Non
     if callable(method): method(**args)
 @process_task()
 def upload_docs() -> None:
-    """uploads all documents. uses get_rolling_window_standard.
+    """upload all documents. use get_rolling_window_standard.
 
         Args:
             None.
@@ -178,7 +178,12 @@ def manage_lsf_refs(content: List[str], action: int, start: str = BOT_START) -> 
         else:
             common.add_log(session,'manage lsf ref', f'{item} - done')
 
+@persist_audit_trail
+@process_task('manual start')
 def lsf_manual_man(content: List[str], action: int):
+    session = session_container.get()
+    common.add_log(session, 'manual lsf ref mng', 'start')
     manage_lsf_refs(content, ACTION_MAP[action], MANUAL_START)
+    common.add_log(session, 'manual lsf ref mng', 'finish')
     
 

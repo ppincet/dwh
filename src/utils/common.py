@@ -3,13 +3,19 @@ import calendar
 import pandas as pd
 import uuid
 from utils.constants.log_levels import SUCCESS, WARNING, EXCEPTION
-from utils.constants.common import CONFIG_DIR, META_DIR
+from utils.constants.common import CONFIG_DIR, META_DIR, CONSTRAINT_PREFIXES
 from utils.logger import audit_logger
 from pathlib import Path
 import contextvars
 import logging
 import json
 import re
+from utils.maps.inputsizing import SQL_TYPE_MAP
+
+DDL_COL_RE = re.compile(
+    r"^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s+(?P<type>[A-Za-z_]+)(?:\s*\(\s*(?P<params>[^)]+)\s*\))?",
+    re.IGNORECASE,
+)
 
 #region session
 session_container = contextvars.ContextVar('session_container', default=None)
@@ -49,12 +55,15 @@ def prepare_unified_audit_trail() -> list[dict]:
                 "step_name": metric["step_name"],
                 "parent_session_id": parent_session_id,
                 "record_type": "METRIC", 
+                "duration": metric["duration"],
+                "batch_size": metric["batch_size"],
+                "rows": metric["rows"],
                 "message": f'batch size: {metric["batch_size"]}, duration: {metric["duration"]} , rows: {metric["rows"]}',
             }
 
             payload['flat'].append(enriched_metric)
             metric['session_id'] = session_id
-            payload['metrics'].append(metric)
+            # payload['metrics'].append(metric)
     payload['flat'].sort(key=lambda x: x["timestamp"])
 
     tempo = {}
@@ -92,8 +101,17 @@ def prepare_unified_audit_trail() -> list[dict]:
         item['timestamp']
         ) for item in payload['flat'] if item.get('record_type') == 'LOG'
     ]
-
     
+    payload['metrics'] = [(
+        item['session_id'],
+        item['command'],
+        item['level'],
+        item['duration'],
+        item['batch_size'],
+        item['rows'],
+        item['timestamp']
+        ) for item in payload['flat'] if item.get('record_type') == 'METRIC'
+    ]
     return payload
 
 def flush_all_sessions_to_storage():
@@ -107,7 +125,6 @@ def flush_all_sessions_to_storage():
     except Exception as db_error:
         db_msg_bucket = parse_odbc_error(db_error)
         db_failed = True
-        
     try:
         for log in flat:
             audit_logger.log(
@@ -136,7 +153,7 @@ def flush_all_sessions_to_storage():
                         "task_name": 'ETL',
                         "step_name": 'FLUSH',
                         "level": EXCEPTION,
-                        "timestamp": datetime.datetime.now()
+                        "timestamp": datetime.now()
                     }
                 )
     except Exception as file_error:
@@ -199,7 +216,7 @@ def create_session(command: str = "DEFAULT", parent_session_id: str = None) -> d
     return session
 
 def add_log(session: dict, step_name: str, message: str, level: str = "INFO") -> None:
-    """adds an audit trail entry.
+    """add an audit trail entry.
 
         Args:
             session (dict): active session.
@@ -213,7 +230,7 @@ def add_log(session: dict, step_name: str, message: str, level: str = "INFO") ->
     """
     # print(f'session from add log:{session}')
     session["logs"].append({
-        "timestamp": datetime.datetime.now().isoformat(),
+        "timestamp": datetime.now().isoformat(),
         "level": level,
         "step_name": step_name,
         "message": message
@@ -221,7 +238,7 @@ def add_log(session: dict, step_name: str, message: str, level: str = "INFO") ->
 
 def add_metric(session: dict, step_name: str, metric: dict, level: str = "FINEST") -> None:
     session['metrics'].append({
-        "timestamp": datetime.datetime.now().isoformat(),
+        "timestamp": datetime.now().isoformat(),
         "level": level,
         "step_name": step_name,
         "duration": metric["duration"],
@@ -233,6 +250,61 @@ def add_metric(session: dict, step_name: str, metric: dict, level: str = "FINEST
 
 #endregion
 #region tutti
+def _strip_ident(ident: str) -> str:
+    if ident.startswith("[") and ident.endswith("]"):
+        return ident[1:-1]
+    if ident.startswith('"') and ident.endswith('"'):
+        return ident[1:-1]
+    return ident
+
+
+def _parse_column_line(line: str) -> dict | None:
+    cleaned = line.strip().rstrip(",")
+    if not cleaned or cleaned in ("(", ")"):
+        return None
+
+    match = DDL_COL_RE.match(cleaned)
+    if not match:
+        return None
+
+    col_type = match.group("type").upper()
+    params_raw = match.group("params")
+    params = [p.strip() for p in params_raw.split(",")] if params_raw else []
+
+    size = prec = scale = None
+    if col_type in ("DECIMAL", "NUMERIC") and params:
+        prec = int(params[0])
+        scale = int(params[1]) if len(params) > 1 else 0
+    elif params:
+        size = int(params[0])
+
+    return {
+        "type": col_type,
+        "size": size,
+        "prec": prec,
+        "scale": scale,
+    }
+
+def build_sizing(sql: str) -> list[dict]:
+   
+    lines = sql.rstrip().splitlines()[3:-1]
+    source = []
+    for line in lines:
+        source.append(parse_ddl_column(line))
+    print(source)
+    return source
+def build_input_sizes(payload: list[dict]) -> list[tuple]:
+    sizes = []
+    for col in payload:
+        stype = col["type"]
+        sql_type = SQL_TYPE_MAP[col["type"]]
+        if stype in ("DECIMAL", "NUMERIC"):
+            sizes.append((sql_type, int(col["prec"]), int(col["scale"])))
+        elif stype in ("VARCHAR", "NVARCHAR"):
+            sizes.append((sql_type, int(col["size"]), 0))
+        else:
+            sizes.append((sql_type, 0, 0))
+    return sizes
 def parse_odinass_list(value: str) -> list[int] | None:
     """Parse a comma-separated string of integers.
 
@@ -279,7 +351,7 @@ def parse_odbc_error(exc: BaseException) -> dict[str, str | None]:
     }
 
 def get_refs(area: str) -> list[str] | dict[str, str | None]:
-    df = pd.read_excel(f'{META_DIR}/vcb_v1.xlsx', 
+    df = pd.read_excel(META_DIR/'vcb_v1.xlsx', 
         sheet_name='meta',
         header=None,
         usecols=area)

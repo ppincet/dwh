@@ -18,16 +18,20 @@ create table ZLOG (
     SESSIONID UNIQUEIDENTIFIER not null,
     COMMAND varchar(50),
     MSG varchar(max),
-    LEVEL varchar(20)
+    LEVEL varchar(20),
+    STAMP datetime2
 )
+
+
 drop table if exists ZMETRIC;
 create table ZMETRIC (
-    SESSIONID UNIQUEIDENTIFIER not null,
-    COMMAND varchar(50),
-    ENTRY varchar(50),
-    SIZE decimal(12, 3),
-    DURATION decimal(12, 3),
-    ROWS bigint
+    [SESSIONID] UNIQUEIDENTIFIER not null,
+    [COMMAND] varchar(50),    
+    [LEVEL] varchar(20),
+    [DURATION] decimal(12, 3),
+    [SIZE] decimal(12, 3),
+    [ROWS] bigint,
+    [STAMP] datetime2 
 )
 
 drop table if exists ZETLLOG;

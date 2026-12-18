@@ -7,7 +7,7 @@ create table ZLSF_ITEM_GROUP(
     ZCMAN bigint,
     ZASNT bigint,
     ZBOSS bigint,
-    ZGROUP varchar(250)
+    ZGROUP nvarchar(250)
 )
 --- --[1] select part
 select 
@@ -20,7 +20,7 @@ select
 	item_name_itemgroup
 from item_itemgroup
 --- --[2] insert part
-insert ZLSF_GROUP (
+insert ZLSF_ITEM_GROUP (
     ZID,
     ZPARENT,
     ZCODE,

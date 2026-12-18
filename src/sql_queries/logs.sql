@@ -9,6 +9,21 @@ insert ZSESSION (
 )
 values (?, ?, ?, ?, ?, ?)
 
-
 --- -- [1] log part
+insert ZLOG (
+    [SESSIONID],
+    [COMMAND],
+    [MSG],
+    [LEVEL],
+    [STAMP]
+) values (?, ?, ?, ?, ?)
 --- -- [2] metric part
+insert ZMETRIC (
+    [SESSIONID],
+    [COMMAND],    
+    [LEVEL],
+    [DURATION],
+    [SIZE],
+    [ROWS],
+    [STAMP]
+) values (?, ?, ?, ?, ?, ?, ?)
