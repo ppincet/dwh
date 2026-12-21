@@ -18548,3 +18548,157 @@
 [2026-12-18T16:33:52.114885] [FINEST] [Session: 1068f7e8-9b49-47a4-99d1-b9981b69a443] [Parent: a562ef79-a846-4d7f-ae2d-cbafaa1a00ac] [manage lsf refs -> get system cursors]: done
 [2026-12-18T16:33:52.114933] [FINEST] [Session: 1068f7e8-9b49-47a4-99d1-b9981b69a443] [Parent: a562ef79-a846-4d7f-ae2d-cbafaa1a00ac] [manage lsf refs -> get system cursors. mode 3]: start
 [2026-12-18T16:33:52.115456] [EXCEPTION] [Session: 1068f7e8-9b49-47a4-99d1-b9981b69a443] [Parent: a562ef79-a846-4d7f-ae2d-cbafaa1a00ac] [manage lsf refs -> get system cursors]: 'NoneType' object is not subscriptable
+[2026-12-21T09:26:55.938602] [INFO] [Session: 32eb0c5f-0685-4a73-99d3-096705f6d1df] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T09:26:55.938696] [FINEST] [Session: f3d830cb-ec4d-4c44-87f2-65389d8b3bec] [Parent: 32eb0c5f-0685-4a73-99d3-096705f6d1df] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:26:56.059307] [EXCEPTION] [Session: f3d830cb-ec4d-4c44-87f2-65389d8b3bec] [Parent: 32eb0c5f-0685-4a73-99d3-096705f6d1df] [manage lsf refs -> get system cursors]: name 'parse_ddl_columns' is not defined
+[2026-12-21T09:27:41.227598] [INFO] [Session: 08b093fe-d03a-4769-aa01-1cf77adb2239] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T09:27:41.227664] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:27:41.290571] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:27:41.290689] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:27:41.291647] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:27:41.291695] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:27:41.292336] [FINEST] [Session: 1795ae36-5feb-4967-b81f-f6dd74152440] [Parent: 08b093fe-d03a-4769-aa01-1cf77adb2239] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:27:41.292369] [INFO] [Session: 08b093fe-d03a-4769-aa01-1cf77adb2239] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T09:47:34.694654] [INFO] [Session: 94b664e5-0a5b-4188-b725-3bdf8913166b] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T09:47:34.694718] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:47:34.786433] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:47:34.786513] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:47:34.787120] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:47:34.787172] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:47:34.787666] [FINEST] [Session: ae9b71cb-5c2a-4094-bf2e-6a6f4b280233] [Parent: 94b664e5-0a5b-4188-b725-3bdf8913166b] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:47:34.787693] [INFO] [Session: 94b664e5-0a5b-4188-b725-3bdf8913166b] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T09:52:14.536919] [INFO] [Session: 7c201201-e06f-4792-b901-60e4713d413e] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T09:52:14.536987] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:52:14.659877] [INFO] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> manage lsf ref]: create item_item
+[2026-12-21T09:52:17.931131] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 3.25 , rows: 50000
+[2026-12-21T09:52:19.483582] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 4.81 , rows: 50000
+[2026-12-21T09:52:21.030126] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 6.35 , rows: 50000
+[2026-12-21T09:52:22.694798] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 8.02 , rows: 50000
+[2026-12-21T09:52:24.508148] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 9.83 , rows: 50000
+[2026-12-21T09:52:26.393971] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 2.71, duration: 11.72 , rows: 50000
+[2026-12-21T09:52:27.327632] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 1.01, duration: 12.66 , rows: 18937
+[2026-12-21T09:52:27.457388] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:52:27.461188] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:52:27.461809] [INFO] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> manage lsf ref]: create item_group
+[2026-12-21T09:52:27.630468] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> insert records]: batch size: 0.29, duration: 0.17 , rows: 5408
+[2026-12-21T09:52:27.634448] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors]: done
+[2026-12-21T09:52:27.634909] [FINEST] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T09:52:27.636076] [INFO] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T09:52:27.653026] [EXCEPTION] [Session: 768abf90-be5b-49eb-9ccc-33511c892b90] [Parent: 7c201201-e06f-4792-b901-60e4713d413e] [manage lsf refs -> get system cursors]: ('42S22', "[42S22] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid column name 'ZSNAME'. (207) (SQLExecute)")
+[2026-12-21T10:02:39.904664] [INFO] [Session: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T10:02:39.904751] [FINEST] [Session: 5b5570f4-b96a-4716-92e2-5f9f56ff4a0a] [Parent: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T10:02:40.006790] [INFO] [Session: 5b5570f4-b96a-4716-92e2-5f9f56ff4a0a] [Parent: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T10:02:40.032361] [FINEST] [Session: 5b5570f4-b96a-4716-92e2-5f9f56ff4a0a] [Parent: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [manage lsf refs -> insert records]: batch size: 0.0, duration: 0.03 , rows: 20
+[2026-12-21T10:02:40.034652] [FINEST] [Session: 5b5570f4-b96a-4716-92e2-5f9f56ff4a0a] [Parent: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [manage lsf refs -> get system cursors]: done
+[2026-12-21T10:02:40.034728] [INFO] [Session: a1ef3c5c-75b7-46ea-bacf-53d89dd4eaca] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T10:59:02.915573] [INFO] [Session: 31cddb24-136e-488a-afae-c3a18b8d5e45] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T10:59:02.915636] [FINEST] [Session: adabeb5a-4319-4e43-ab70-0921ad7a137e] [Parent: 31cddb24-136e-488a-afae-c3a18b8d5e45] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T10:59:03.035803] [FINEST] [Session: adabeb5a-4319-4e43-ab70-0921ad7a137e] [Parent: 31cddb24-136e-488a-afae-c3a18b8d5e45] [manage lsf refs -> get system cursors]: done
+[2026-12-21T10:59:03.035892] [INFO] [Session: 31cddb24-136e-488a-afae-c3a18b8d5e45] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T10:59:19.775704] [INFO] [Session: d39ceb27-f9fc-4f15-bf1e-f5809859553f] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T10:59:19.775773] [FINEST] [Session: e80cd396-c787-4930-84c6-70a04f3a082f] [Parent: d39ceb27-f9fc-4f15-bf1e-f5809859553f] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T10:59:19.852201] [EXCEPTION] [Session: e80cd396-c787-4930-84c6-70a04f3a082f] [Parent: d39ceb27-f9fc-4f15-bf1e-f5809859553f] [manage lsf refs -> get system cursors]: 'DATE'
+[2026-12-21T11:03:15.957375] [INFO] [Session: 5d1d40e0-ca8e-4c26-ad76-a8f80da2819e] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:03:15.957503] [FINEST] [Session: 042bbe70-4b00-42c1-b19f-aff2ea6346b4] [Parent: 5d1d40e0-ca8e-4c26-ad76-a8f80da2819e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:03:16.055373] [EXCEPTION] [Session: 042bbe70-4b00-42c1-b19f-aff2ea6346b4] [Parent: 5d1d40e0-ca8e-4c26-ad76-a8f80da2819e] [manage lsf refs -> get system cursors]: 'TINYINT'
+[2026-12-21T11:04:21.141828] [INFO] [Session: de015e8d-3f00-45cd-a8c9-738466843b27] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:04:21.141885] [FINEST] [Session: 9656f35b-351a-41dd-a91d-d669bab9c88c] [Parent: de015e8d-3f00-45cd-a8c9-738466843b27] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:04:21.246819] [EXCEPTION] [Session: 9656f35b-351a-41dd-a91d-d669bab9c88c] [Parent: de015e8d-3f00-45cd-a8c9-738466843b27] [manage lsf refs -> get system cursors]: 'CHAR'
+[2026-12-21T11:05:07.253236] [INFO] [Session: d0868b34-9636-4681-b904-5cbcdc82ede1] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:05:07.253291] [FINEST] [Session: 8e1482f2-68d5-408d-905c-67dec9f3afc5] [Parent: d0868b34-9636-4681-b904-5cbcdc82ede1] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:05:07.352390] [FINEST] [Session: 8e1482f2-68d5-408d-905c-67dec9f3afc5] [Parent: d0868b34-9636-4681-b904-5cbcdc82ede1] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:05:07.352482] [INFO] [Session: d0868b34-9636-4681-b904-5cbcdc82ede1] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:08:05.140615] [INFO] [Session: fb0c5430-33e4-4787-bd65-2dc5a671090c] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:08:05.140803] [FINEST] [Session: e397e4e5-b456-4cc3-b6c5-dfc6fc249f6e] [Parent: fb0c5430-33e4-4787-bd65-2dc5a671090c] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:08:05.248721] [INFO] [Session: e397e4e5-b456-4cc3-b6c5-dfc6fc249f6e] [Parent: fb0c5430-33e4-4787-bd65-2dc5a671090c] [manage lsf refs -> manage lsf ref]: create department
+[2026-12-21T11:08:05.267268] [EXCEPTION] [Session: e397e4e5-b456-4cc3-b6c5-dfc6fc249f6e] [Parent: fb0c5430-33e4-4787-bd65-2dc5a671090c] [manage lsf refs -> get system cursors]: ('42601', '[42601] ОШИБКА: ошибка синтаксиса (примерное положение: "(");\nError while executing the query (1) (SQLExecDirectW)')
+[2026-12-21T11:08:26.142470] [INFO] [Session: f64116fa-0b66-4bbb-bd81-224b2b0b1fa2] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:08:26.142540] [FINEST] [Session: 0436c741-d9f2-400b-822b-9f0d4bc5b0e1] [Parent: f64116fa-0b66-4bbb-bd81-224b2b0b1fa2] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:08:26.222921] [INFO] [Session: 0436c741-d9f2-400b-822b-9f0d4bc5b0e1] [Parent: f64116fa-0b66-4bbb-bd81-224b2b0b1fa2] [manage lsf refs -> manage lsf ref]: create department
+[2026-12-21T11:08:26.369028] [EXCEPTION] [Session: 0436c741-d9f2-400b-822b-9f0d4bc5b0e1] [Parent: f64116fa-0b66-4bbb-bd81-224b2b0b1fa2] [manage lsf refs -> get system cursors]: ('Expected 17 parameters, supplied 19', 'HY000')
+[2026-12-21T11:08:40.978923] [INFO] [Session: 83255d44-ce11-4b35-8728-b51e4812567e] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:08:40.979015] [FINEST] [Session: 43effce4-ea71-4e52-945b-5092cd2ce936] [Parent: 83255d44-ce11-4b35-8728-b51e4812567e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:08:41.064213] [INFO] [Session: 43effce4-ea71-4e52-945b-5092cd2ce936] [Parent: 83255d44-ce11-4b35-8728-b51e4812567e] [manage lsf refs -> manage lsf ref]: create department
+[2026-12-21T11:08:41.157630] [EXCEPTION] [Session: 43effce4-ea71-4e52-945b-5092cd2ce936] [Parent: 83255d44-ce11-4b35-8728-b51e4812567e] [manage lsf refs -> get system cursors]: ('HY104', '[HY104] [Microsoft][ODBC Driver 18 for SQL Server]Invalid precision value (0) (SQLBindParameter)')
+[2026-12-21T11:10:22.944761] [INFO] [Session: 02edd385-4812-4fbd-951f-d7305d867984] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:10:22.944860] [FINEST] [Session: c39d0e57-27dc-45d7-b5e1-2756d462ce37] [Parent: 02edd385-4812-4fbd-951f-d7305d867984] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:10:23.055793] [INFO] [Session: c39d0e57-27dc-45d7-b5e1-2756d462ce37] [Parent: 02edd385-4812-4fbd-951f-d7305d867984] [manage lsf refs -> manage lsf ref]: create department
+[2026-12-21T11:10:23.158224] [EXCEPTION] [Session: c39d0e57-27dc-45d7-b5e1-2756d462ce37] [Parent: 02edd385-4812-4fbd-951f-d7305d867984] [manage lsf refs -> get system cursors]: ('HY104', '[HY104] [Microsoft][ODBC Driver 18 for SQL Server]Invalid precision value (0) (SQLBindParameter)')
+[2026-12-21T11:11:45.116521] [INFO] [Session: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:11:45.116581] [FINEST] [Session: 81523687-d9c1-4096-b4ed-d001593e4cf6] [Parent: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:11:45.219187] [INFO] [Session: 81523687-d9c1-4096-b4ed-d001593e4cf6] [Parent: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [manage lsf refs -> manage lsf ref]: create department
+[2026-12-21T11:11:45.904745] [FINEST] [Session: 81523687-d9c1-4096-b4ed-d001593e4cf6] [Parent: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [manage lsf refs -> insert records]: batch size: 0.08, duration: 0.68 , rows: 1493
+[2026-12-21T11:11:45.910464] [FINEST] [Session: 81523687-d9c1-4096-b4ed-d001593e4cf6] [Parent: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:11:45.913058] [INFO] [Session: f11aec4e-cf83-4fa1-9494-5eace7ed1960] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:22:10.555412] [INFO] [Session: c1a30e9a-3291-4c0a-9486-c710007b907e] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:22:10.555476] [FINEST] [Session: 6e0fffce-50b0-40f4-9dd7-9e1a89a99920] [Parent: c1a30e9a-3291-4c0a-9486-c710007b907e] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:22:10.688494] [INFO] [Session: 6e0fffce-50b0-40f4-9dd7-9e1a89a99920] [Parent: c1a30e9a-3291-4c0a-9486-c710007b907e] [manage lsf refs -> manage lsf ref]: create staff
+[2026-12-21T11:22:17.715509] [FINEST] [Session: 6e0fffce-50b0-40f4-9dd7-9e1a89a99920] [Parent: c1a30e9a-3291-4c0a-9486-c710007b907e] [manage lsf refs -> insert records]: batch size: 0.02, duration: 7.03 , rows: 414
+[2026-12-21T11:22:17.718566] [FINEST] [Session: 6e0fffce-50b0-40f4-9dd7-9e1a89a99920] [Parent: c1a30e9a-3291-4c0a-9486-c710007b907e] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:22:17.718713] [INFO] [Session: c1a30e9a-3291-4c0a-9486-c710007b907e] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:27:31.617481] [INFO] [Session: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:27:31.617589] [FINEST] [Session: 4f488469-db0d-45ff-a0a3-1531fbfcb037] [Parent: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:27:31.717242] [INFO] [Session: 4f488469-db0d-45ff-a0a3-1531fbfcb037] [Parent: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [manage lsf refs -> manage lsf ref]: create staff
+[2026-12-21T11:27:39.089227] [FINEST] [Session: 4f488469-db0d-45ff-a0a3-1531fbfcb037] [Parent: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [manage lsf refs -> insert records]: batch size: 0.02, duration: 7.37 , rows: 414
+[2026-12-21T11:27:39.092843] [FINEST] [Session: 4f488469-db0d-45ff-a0a3-1531fbfcb037] [Parent: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:27:39.093337] [INFO] [Session: dc1c55d4-4c6c-451e-a2aa-2e4e1f98c7d4] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:29:12.543041] [INFO] [Session: 66807d3e-c04b-4016-a394-b1916f1598e0] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:29:12.543102] [FINEST] [Session: 1bf4142a-605a-4e59-8742-0c3099999e55] [Parent: 66807d3e-c04b-4016-a394-b1916f1598e0] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:29:12.643845] [INFO] [Session: 1bf4142a-605a-4e59-8742-0c3099999e55] [Parent: 66807d3e-c04b-4016-a394-b1916f1598e0] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T11:29:12.675859] [FINEST] [Session: 1bf4142a-605a-4e59-8742-0c3099999e55] [Parent: 66807d3e-c04b-4016-a394-b1916f1598e0] [manage lsf refs -> insert records]: batch size: 0.0, duration: 0.03 , rows: 20
+[2026-12-21T11:29:12.677689] [FINEST] [Session: 1bf4142a-605a-4e59-8742-0c3099999e55] [Parent: 66807d3e-c04b-4016-a394-b1916f1598e0] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:29:12.677754] [INFO] [Session: 66807d3e-c04b-4016-a394-b1916f1598e0] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:33:43.682634] [INFO] [Session: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:33:43.682709] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:33:43.780301] [INFO] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> manage lsf ref]: create item_item
+[2026-12-21T11:33:47.108049] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 3.31 , rows: 50000
+[2026-12-21T11:33:48.705020] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 4.91 , rows: 50000
+[2026-12-21T11:33:50.303584] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 6.51 , rows: 50000
+[2026-12-21T11:33:52.090703] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 8.29 , rows: 50000
+[2026-12-21T11:33:53.655530] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 9.86 , rows: 50000
+[2026-12-21T11:33:55.299480] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 2.71, duration: 11.5 , rows: 50000
+[2026-12-21T11:33:55.865720] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 1.01, duration: 12.08 , rows: 18949
+[2026-12-21T11:33:55.996681] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:33:56.004523] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:33:56.103451] [INFO] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> manage lsf ref]: create item_group
+[2026-12-21T11:33:56.299705] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> insert records]: batch size: 0.29, duration: 0.19 , rows: 5408
+[2026-12-21T11:33:56.303435] [FINEST] [Session: c7af8d26-c62e-415c-af26-6dfdf2279c15] [Parent: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:33:56.303972] [INFO] [Session: 056fe3f0-9cae-45cf-8411-ae5739adff4a] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:35:21.932291] [INFO] [Session: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:35:21.932353] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:35:22.104051] [INFO] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> manage lsf ref]: create item_item
+[2026-12-21T11:35:25.190744] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 3.07 , rows: 50000
+[2026-12-21T11:35:26.676577] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 4.55 , rows: 50000
+[2026-12-21T11:35:28.172925] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 6.05 , rows: 50000
+[2026-12-21T11:35:29.739063] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 7.62 , rows: 50000
+[2026-12-21T11:35:31.539699] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 9.42 , rows: 50000
+[2026-12-21T11:35:33.451337] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 2.71, duration: 11.33 , rows: 50000
+[2026-12-21T11:35:34.307245] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 1.01, duration: 12.2 , rows: 18949
+[2026-12-21T11:35:34.446637] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:35:34.450374] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:35:34.451183] [INFO] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> manage lsf ref]: create item_group
+[2026-12-21T11:35:34.595984] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> insert records]: batch size: 0.29, duration: 0.14 , rows: 5408
+[2026-12-21T11:35:34.600638] [FINEST] [Session: 4bec8702-7960-41f3-aac1-d54641b2ea8e] [Parent: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:35:34.601118] [INFO] [Session: 65d412de-fc3b-4fa6-8e6a-15a8990c592c] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:36:48.288178] [INFO] [Session: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:36:48.288236] [FINEST] [Session: da211cec-5aa4-4fc6-8ee8-1d2ea3a7ea2a] [Parent: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:36:48.382565] [INFO] [Session: da211cec-5aa4-4fc6-8ee8-1d2ea3a7ea2a] [Parent: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T11:36:48.402593] [FINEST] [Session: da211cec-5aa4-4fc6-8ee8-1d2ea3a7ea2a] [Parent: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [manage lsf refs -> insert records]: batch size: 0.0, duration: 0.02 , rows: 20
+[2026-12-21T11:36:48.404777] [FINEST] [Session: da211cec-5aa4-4fc6-8ee8-1d2ea3a7ea2a] [Parent: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:36:48.404953] [INFO] [Session: e2d54088-1475-4dc0-a6f0-5cfc98fa2259] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:40:38.554253] [INFO] [Session: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:40:38.554607] [FINEST] [Session: 6c6fedc2-4535-4570-b0a7-18c73b696543] [Parent: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:40:38.655679] [INFO] [Session: 6c6fedc2-4535-4570-b0a7-18c73b696543] [Parent: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T11:40:38.672802] [FINEST] [Session: 6c6fedc2-4535-4570-b0a7-18c73b696543] [Parent: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [manage lsf refs -> insert records]: batch size: 0.0, duration: 0.02 , rows: 20
+[2026-12-21T11:40:38.674569] [FINEST] [Session: 6c6fedc2-4535-4570-b0a7-18c73b696543] [Parent: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:40:38.674635] [INFO] [Session: ba24654f-699c-4ba5-baba-2a4fe4b5913a] [Parent: None] [manual start -> manual lsf ref mng]: finish
+[2026-12-21T11:44:33.179459] [INFO] [Session: e2036e82-47e5-46bc-bd33-da6fbb923499] [Parent: None] [manual start -> manual lsf ref mng]: start
+[2026-12-21T11:44:33.179518] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:44:33.292359] [INFO] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> manage lsf ref]: create stock_uom
+[2026-12-21T11:44:33.321284] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> insert records]: batch size: 0.0, duration: 0.03 , rows: 20
+[2026-12-21T11:44:33.323511] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:44:33.323584] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> get system cursors. mode 3]: start
+[2026-12-21T11:44:33.323744] [INFO] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> manage lsf ref]: create staff
+[2026-12-21T11:44:40.695638] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> insert records]: batch size: 0.02, duration: 7.37 , rows: 414
+[2026-12-21T11:44:40.697592] [FINEST] [Session: 5d1d52ec-f547-451f-9ed0-ee70882f6143] [Parent: e2036e82-47e5-46bc-bd33-da6fbb923499] [manage lsf refs -> get system cursors]: done
+[2026-12-21T11:44:40.697700] [INFO] [Session: e2036e82-47e5-46bc-bd33-da6fbb923499] [Parent: None] [manual start -> manual lsf ref mng]: finish

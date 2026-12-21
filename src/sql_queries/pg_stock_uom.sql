@@ -3,7 +3,7 @@ drop table if exists ZLSF_UOM;
 create table ZLSF_UOM (
     ZID bigint,
     ZNAME nvarchar(50),
-    ZSNANE nvarchar(100),
+    ZSNAME nvarchar(100),
     primary key (ZID)
 )
 
@@ -14,9 +14,10 @@ select
     stock_shortname_uom
 from stock_uom
 --- --[2] insert part
-truncate table ZLSF_UOM;
 insert ZLSF_UOM (
     ZID,
     ZNAME,
     ZSNAME
 ) values (?, ?, ?)
+--- --[3] trunc part
+truncate table ZLSF_UOM

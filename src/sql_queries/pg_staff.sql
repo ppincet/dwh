@@ -32,9 +32,10 @@ where exists (
 )) 
 select distinct * from staff
 --- --[2] insert part
-truncate table ZLSF_STAFF;
 insert ZLSF_STAFF (
     ZID,
     ZLAST_NAME,
     ZFIRST_NAME
-) values (?, ?, ?)
+) values (?, ?, ?) 
+--- --[3]trunc part
+truncate table ZLSF_STAFF

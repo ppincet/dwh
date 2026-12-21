@@ -285,14 +285,54 @@ def _parse_column_line(line: str) -> dict | None:
         "scale": scale,
     }
 
-def build_sizing(sql: str) -> list[dict]:
+def parse_ddl_columns(ddl: str) -> list[dict]:
+    start = ddl.find("(")
+    end = ddl.rfind(")")
+    if start == -1 or end == -1 or end <= start:
+        return []
+
+    body = ddl[start + 1 : end]
+    columns: list[dict] = []
+
+    skip_depth = 0 
+
+    for raw_line in body.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        line = line.split("--", 1)[0].strip()
+        if not line:
+            continue
+
+        lower = line.lower()
+
+        if skip_depth > 0:
+            skip_depth += line.count("(") - line.count(")")
+            if skip_depth < 0:
+                skip_depth = 0
+            continue
+        if lower.startswith(CONSTRAINT_PREFIXES):
+            depth_delta = line.count("(") - line.count(")")
+            if depth_delta > 0:
+                skip_depth = depth_delta
+            continue
+
+        col = _parse_column_line(line)
+        if col:
+            columns.append(col)
+
+    return columns
+
+
+# def build_sizing(sql: str) -> list[dict]:
    
-    lines = sql.rstrip().splitlines()[3:-1]
-    source = []
-    for line in lines:
-        source.append(parse_ddl_column(line))
-    print(source)
-    return source
+#     lines = sql.rstrip().splitlines()[3:-1]
+#     source = []
+#     for line in lines:
+#         source.append(parse_ddl_column(line))
+#     print(source)
+#     return source
 def build_input_sizes(payload: list[dict]) -> list[tuple]:
     sizes = []
     for col in payload:
@@ -300,7 +340,7 @@ def build_input_sizes(payload: list[dict]) -> list[tuple]:
         sql_type = SQL_TYPE_MAP[col["type"]]
         if stype in ("DECIMAL", "NUMERIC"):
             sizes.append((sql_type, int(col["prec"]), int(col["scale"])))
-        elif stype in ("VARCHAR", "NVARCHAR"):
+        elif stype in ("VARCHAR", "NVARCHAR","CHAR"):
             sizes.append((sql_type, int(col["size"]), 0))
         else:
             sizes.append((sql_type, 0, 0))

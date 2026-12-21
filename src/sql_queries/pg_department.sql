@@ -18,6 +18,8 @@ create table ZLSF_DPT (
     ZRENT tinyint,
     ZIANCT tinyint,
     ZRET char(1),
+    ZMAN bigint,
+    ZCMAN bigint,
     primary key (ZID)
 )
 --- --[1] select part
@@ -46,17 +48,20 @@ select
 	coalesce(store_temporaryclosed_store, 0),
 	coalesce(store_rent_store, 0),
 	coalesce(store_inactive_departmentstore, 0),
-	coalesce(store_retaildepartment_departmentstore::char(1), '')
+	coalesce(store_retaildepartment_departmentstore::char(1), ''),
+    coalesce(store_manager_store, 0),
+    coalesce(store_chairman_store,0)
 	
 from store_departmentstore sds
 join store_store ss on sds.store_store_departmentstore = ss.key0
 left join filtered f on sds.key0= f.key0 and f.rn = 1
 
 --- --[2] insert part
-truncate table ZLSF_DPT;
 insert ZLSF_DPT (
     ZID, ZDEPID, ZSTRID, ZDEP, ZDEPTYP, ZADDR, 
     ZDEPCITY, ZDEPDITR, ZDEPREG, ZOPND, 
-    ZRENTSQ, ZTRDSQ, ZTOTSQ, ZTMPCLD, ZRENT, ZIANCT, ZRET
+    ZRENTSQ, ZTRDSQ, ZTOTSQ, ZTMPCLD, ZRENT, ZIANCT, ZRET, ZMAN, ZCMAN
 )
-values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+--- --[3] trunc part
+truncate table ZLSF_DPT

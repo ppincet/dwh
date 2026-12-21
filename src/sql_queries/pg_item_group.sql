@@ -14,9 +14,9 @@ select
 	key0,
 	item_parent_itemgroup,
 	item_id_itemgroup,
-	item_dataitemmanager_itemgroup,
-	item_dataitemassistant_itemgroup,
-	item_dataitembossdepartment_itemgroup,
+	coalesce(item_dataitemmanager_itemgroup, 0),
+	coalesce(item_dataitemassistant_itemgroup, 0),
+	coalesce(item_dataitembossdepartment_itemgroup, 0),
 	item_name_itemgroup
 from item_itemgroup
 --- --[2] insert part
@@ -29,3 +29,5 @@ insert ZLSF_ITEM_GROUP (
     ZBOSS,
     ZGROUP
 ) values (?, ?, ?, ?, ?, ?, ?)
+--- --[3] trunc part
+truncate table ZLSF_ITEM_GROUP

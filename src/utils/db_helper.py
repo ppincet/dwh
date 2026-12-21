@@ -1,6 +1,6 @@
 import pyodbc
 from config import settings
-from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes, rm, build_input_sizes, build_sizing
+from utils.common import session_container, add_log, add_metric, convert_hex_to_bytes, rm, parse_ddl_columns, build_input_sizes #, build_sizing
 import pandas as pd
 import re
 import csv
@@ -650,32 +650,25 @@ def upload_lsf_ref(ref : str, mode: int) -> None:
     with get_system_cursors('src_lsf') as (src_cur, dst_cur):
         start_time = time.perf_counter()
         statements = get_sql_statements(f'pg_{ref}.sql')
-        input_sizes = build_input_sizes(build_sizing(statements[0]))
-        print(input_sizes)
+        input_sizes = build_input_sizes(parse_ddl_columns(statements[0]))
         dst_cur.setinputsizes(input_sizes)
-        return
         dst_cur.fast_executemany = True
         if mode == MODE_CREATE:
             add_log(session,'manage lsf ref', f'create {ref}')
             dst_cur.execute(statements[0])
-            dst_cur.commit()
         src_cur.execute(statements[1])
+        if mode != MODE_CREATE:
+            add_log(session,'manage lsf ref', f'update {ref}')
+            dst_cur.execute(statements[3])
         dst_cur.fast_executemany = True
-
-        try:
-            for chunk in get_data_chunks(src_cur, 50000):
-                print('chunk')
-                dst_cur.executemany(statements[2], chunk)
-                add_metric(session, 'insert records',
-                    {
-                        "duration": round(time.perf_counter() - start_time, 2),
-                        "batch_size" : round(get_object_size_mb(chunk), 2),
-                        "rows" : len(chunk)
-                        })
-        except Exception as e:
-            print(e)
-            raise
-            
+        for chunk in get_data_chunks(src_cur, 50000):
+            dst_cur.executemany(statements[2], chunk)
+            add_metric(session, 'insert records',
+                {
+                    "duration": round(time.perf_counter() - start_time, 2),
+                    "batch_size" : round(get_object_size_mb(chunk), 2),
+                    "rows" : len(chunk)
+                    })    
 def upload_core(payload) -> int:
     guid = str(uuid.uuid4())
     session = session_container.get()

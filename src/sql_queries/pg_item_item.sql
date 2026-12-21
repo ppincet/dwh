@@ -15,7 +15,7 @@ select
 	ii.key0,
 	item_uom_item,
     item_itemgroup_item,
-	ss.barcode_idbarcode_sku,
+	coalesce(ss.barcode_idbarcode_sku, ''),
 	cast(item_netweight_item as decimal(12,6)),
 	cast(item_grossweight_item as decimal(12,6)),
 	cast(coalesce(item_volume_item, 0) as decimal(10, 4)),
@@ -34,4 +34,5 @@ insert ZLSF_ITEM (
     ZVOL,
     ZITEM
 ) values (?, ?, ?, ?, ?, ?, ?, ?)
-
+--- --[3] trunc part
+truncate table ZLSF_ITEM
