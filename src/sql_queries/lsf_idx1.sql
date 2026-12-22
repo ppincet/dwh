@@ -33,4 +33,4 @@ drop index if exists IX_ZLSF_FACT_ZPERIOD1 on ZLSF_FACT1;
 drop index if exists IX_ZLSF_FACT_ZID1 on ZLSF_FACT1;
 --- -- [4]
 drop index if exists IX_ZLSF_FACT_STG_DT_V_KEYS on ZLSF_FACT_STG;
-create clustered index IX_ZLSF_FACT_STG_DT_V_KEYS on ZLSF_FACT_STG (DT_V, DS, SID, OP, ISRET, BARC);
+create clustered index IX_ZLSF_FACT_STG_DT_V_KEYS on ZLSF_FACT_STG (DT_V, DS, SID, OP, ISRET);

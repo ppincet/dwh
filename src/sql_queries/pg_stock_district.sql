@@ -11,9 +11,10 @@ select
     stock_name_district
 from stock_district
 ;--- --[2] insert part
-truncate ZLSF_DISTR;
 insert ZLSF_DISTR (
     ZID,
     ZDISTR
 ) 
 values (?, ?)
+--- --[3]
+truncate ZLSF_DISTR;

@@ -12,9 +12,7 @@ select key0,
 	operation_namereturn_operation,
 	operation_id_operation
 from operation_operation
-
 ---  --[2] insert part
-truncate table ZLSF_OPERATION;
 insert ZLSF_OPERATION (
     ZID,
     ZOPERATION,
@@ -22,3 +20,5 @@ insert ZLSF_OPERATION (
     ZOPID 
 	)
 values (?, ?, ?, ?)
+--- --[3] trunc part
+truncate table ZLSF_OPERATION;

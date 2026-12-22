@@ -69,7 +69,7 @@ def get_conn_strings():
     }
 
 @contextmanager
-def get_system_cursors(src: str = 'src_lsf', mode : int = SYS_BOTH):
+def get_system_cursors(src: str = 'src_lsf', mode: int = SYS_BOTH):
     session = session_container.get()
     src_conn = None
     src_cursor = None
@@ -698,13 +698,6 @@ def upload_core(payload) -> int:
             has_rows = False
             batch_rows = 0
             last_row = None
-            # add_metric(session, 
-            #             'batch',
-            #             {
-            #                 "duration": round(time.perf_counter() - start_time, 2),
-            #                 "batch_size" : round(get_object_size_mb(rows), 2),
-            #                 "rows" : len(rows)
-            #             })
             add_tempdb_log(None, 'before insert chunks', guid, dst_cur)
             print('next batch')
             start_time = time.perf_counter()
@@ -811,7 +804,8 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
     d_from = date.fromisoformat(period_from)
     d_to = date.fromisoformat(period_to)
     suffix = "1" if history else ""
-    with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
+    # ! src equals dst !
+    with get_system_cursors('dst', SYS_BOTH) as (src_cur, dst_cur):
         cp = get_or_create_checkpoint(dst_cur, 
                                         'ZFACTLSF-GROUP', 
                                         period_from,   
@@ -821,16 +815,32 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
         count = 0
         add_log(session,'upload', 'start create idx')
         add_tempdb_log(None, 'before create idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql')[4])
+        dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
         add_log(session,'upload', 'end create idx')
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
-        delete = get_sql_statements(f'pg_group{suffix}.sql')[1]
-        insert = get_sql_statements(f'pg_group{suffix}.sql')[0]
+        delete = get_sql_statements(f'pg_group{suffix}.sql')[2]
+        select = get_sql_statements(f'pg_group{suffix}.sql')[0]
+        insert = get_sql_statements(f'pg_group{suffix}.sql')[1]
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
             dst_cur.execute(delete, (current_date,))
-            dst_cur.execute(insert, (current_date,))
+            src_cur.execute(select, (current_date,))
+            while True:
+                start_time = time.perf_counter()
+                has_rows = False
+                batch_rows = 0
+                for chunk in get_data_chunks(src_cur, 150000):
+                    has_rows = True
+                    dst_cur.executemany(insert, chunk)
+                    add_metric(session, 
+                                'group batch',
+                                {
+                                    "duration": round(time.perf_counter() - start_time, 2),
+                                    "batch_size" : round(get_object_size_mb(rows), 2),
+                                    "rows": len(chunk)
+                                })
+                
             add_tempdb_log(current_date, 'group batch end', guid, dst_cur)
             total_rows += dst_cur.rowcount
             upd_cp['total_rows'] = total_rows

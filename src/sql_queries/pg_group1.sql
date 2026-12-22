@@ -2,7 +2,7 @@
 insert ZLSF_FACT1 (
     ZDS,
     ZSID,
-    ZBARC,
+--    ZBARC,
     ZQNT,
     ZNETW,
     ZGROSSW,
@@ -26,7 +26,7 @@ insert ZLSF_FACT1 (
 select
 	DS ZDS,
 	SID ZSID,
-	BARC ZBARC,
+--	BARC ZBARC,
 	cast(sum(N_MAT) as numeric(18,4)) ZQNT,
 	cast(sum(NETW) as numeric(18,4)) ZNETW,
 	cast(sum(GROSSW) as numeric(18,4)) ZGROSSW,
@@ -53,7 +53,7 @@ where 1=1
 group by DT_V,
 	DS,
 	SID,
-	BARC,
+--	BARC,
 	OP,
     ISRET
 --- --[1] delete region

@@ -56,7 +56,7 @@ def history_upload(
     )
 ):
     '''
-    uploads history data
+    uploads history data upon utils/config/periods.json
     '''
     process.upload_history(src)
 

@@ -1,32 +1,8 @@
---- --[0] insert region
-insert ZLSF_FACT (
-    ZDS,
-    ZSID,
-    ZBARC,
-    ZQNT,
-    ZNETW,
-    ZGROSSW,
-    ZVOL,
-    ZRV_SUM,
-    ZR_SUM,
-    ZRV_PRICE,
-    ZR_PRICE,
-    ZBV_SUM,
-    ZB_SUM,
-    ZBV_PRICE,
-    ZB_PRICE,
-    ZVAT,
-    ZGROSSIN,
-    ZGROSSIN_P,
-    ZMARKUP,
-    ZPERIOD,
-    ZRET,
-    ZOP
-)
+--- --[0] select region
 select
 	DS ZDS,
 	SID ZSID,
-	BARC ZBARC,
+	--BARC ZBARC,
 	cast(sum(N_MAT) as numeric(18,4)) ZQNT,
 	cast(sum(NETW) as numeric(18,4)) ZNETW,
 	cast(sum(GROSSW) as numeric(18,4)) ZGROSSW,
@@ -53,8 +29,33 @@ where 1=1
 group by DT_V,
 	DS,
 	SID,
-	BARC,
+--	BARC,
 	OP,
     ISRET
---- --[1] delete region
+--- --[1] insert region
+insert ZLSF_FACT (
+    ZDS,
+    ZSID,
+    ZQNT,
+    ZNETW,
+    ZGROSSW,
+    ZVOL,
+    ZRV_SUM,
+    ZR_SUM,
+    ZRV_PRICE,
+    ZR_PRICE,
+    ZBV_SUM,
+    ZB_SUM,
+    ZBV_PRICE,
+    ZB_PRICE,
+    ZVAT,
+    ZGROSSIN,
+    ZGROSSIN_P,
+    ZMARKUP,
+    ZPERIOD,
+    ZRET,
+    ZOP
+) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+
+--- --[2] delete region
 delete ZLSF_FACT where ZPERIOD = ?
