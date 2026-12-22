@@ -403,7 +403,7 @@ def to_opt_str(val: object) -> str | None:
         return None
     s = str(val).strip()
     return s if s else None
-def parse_date_range(date_str: str, odinass: bool = True) -> tuple[datetime, datetime]:
+def parse_date_range(date_str: str, odinass: bool = True) -> tuple[datetime | date, datetime | date]:
     # to 2: add, fill & use json
     date_str = date_str.strip()
     parts = [p.strip() for p in date_str.split('-')]

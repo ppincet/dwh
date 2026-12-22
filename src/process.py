@@ -53,9 +53,9 @@ def perform_global():
         raise
 @persist_audit_trail
 @process_task('MANUAL FACT')
-def manual(period:str):
+def manual(period:str, src: str):
     print(common.parse_date_range(period))
-
+    print(src)
 @persist_audit_trail
 @process_task('update refs')
 def update_refs():

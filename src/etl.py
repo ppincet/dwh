@@ -23,14 +23,18 @@ app = typer.Typer(
 
 @app.command()
 def manual(period: str = typer.Option(
-        "--period",
-        help="period_from(optional)  - period_to (optional)"
+        ...,
+        help="period_from(optional)  - period_to (optional) . format YYYYMMDD"
         ),
-        mode: str = typer.Option(
-            "--mode",
-            help="mode. expected odinass, lsf, both"
+        src: Literal["odinass", "lsf", "full"] = typer.Option(
+            ...,
+            "--src-type",
+            help="src type. expected odinass, lsf, full"
         )):
-    process.manual(period)
+        '''
+        run manual period upload
+        '''
+        process.manual(period, src)
 
 
 @app.command()
@@ -40,6 +44,9 @@ def daily(log_type: Optional[str] = typer.Option(
         help="log level",
     ),
     ):
+        '''
+        run daily routines
+        '''
         pass
         # process.check_etl_bot()
         # return
@@ -56,7 +63,7 @@ def history_upload(
     )
 ):
     '''
-    uploads history data upon utils/config/periods.json
+    upload history data upon utils/config/periods.json
     '''
     process.upload_history(src)
 
@@ -75,7 +82,7 @@ def custom(
         ),
 ):
     '''
-    runs custom method with args
+    run custom method with args
     '''
     args = {}
     for item in ctx.args:
@@ -178,12 +185,6 @@ def init(
     #         else:
     #             process.do_init(content, aliases_only)
     
-@app.command()
-def upd():
-    '''
-        system update
-    '''
-    typer.echo('upd done')
 if __name__ == "__main__": app()
     # try:
     #     app()

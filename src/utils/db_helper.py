@@ -720,20 +720,7 @@ def upload_core(payload) -> int:
             last_key1, last_key0 = last_row[-2:]
     add_log(session, 'populate fact stg', 'finish')
     return total_rows
-    # # dc.execute('delete ZLSF_FACT_STG where DT_V >= ? and DT_V < ? and IDX = ?',
-    # #                 (payload['df'], payload['dt'], payload['idx']))
-    # dc.commit()
-    # add_log(session, 'upload', 'start bcp')
-    # try:
-    #     result = run_bcp_import(path, f'ZLSF_FACT_STG')
-    #     if result:
-    #         for entry in result.strip().splitlines()[-3:]:
-    #             add_log(session, 'bcp results', entry)
-    #     add_log(session, 'upload', 'finish bcp')
-    #     return total_rows
-    # finally:
-    #     pass
-    #     # rm(path)
+
 def upload_ft(d_from: date, d_to: date, idx : int):
     upd_cp = cp_struct.copy()
     session = session_container.get()
