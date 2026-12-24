@@ -1,8 +1,9 @@
+--- --[0] STG region
 drop table if exists ZLSF_FACT_STG;
-CREATE TABLE [dbo].[ZLSF_FACT_STG](
-	[DS] [bigint] NOT NULL,
-	[SID] [bigint] NOT NULL,
-	[N_MAT] [decimal](18, 4) NULL,
+CREATE TABLE ZLSF_FACT_STG (
+	DS bigint NOT NULL,
+	SID bigint NOT NULL,
+	N_MAT decimal(18, 4) NULL,
 	[NETW] [decimal](18, 4) NULL,
 	[GROSSW] [decimal](18, 4) NULL,
 	[VOL] [decimal](18, 4) NULL,
@@ -16,8 +17,8 @@ CREATE TABLE [dbo].[ZLSF_FACT_STG](
 	[IDX] [int] NULL
 ) ON [PRIMARY];
 
+--- --[1] FACT region
 CREATE TABLE [dbo].[ZLSF_FACT](
-	[ZID] [bigint] IDENTITY(1,1) NOT NULL,
 	[ZDS] [bigint] NOT NULL,
 	[ZSID] [bigint] NOT NULL,
 	[ZQNT] [decimal](18, 4) NULL,
@@ -37,6 +38,6 @@ CREATE TABLE [dbo].[ZLSF_FACT](
 	[ZGROSSIN_P] [decimal](18, 4) NULL,
 	[ZMARKUP] [decimal](18, 4) NULL,
 	[ZPERIOD] [date] NULL,
-	[ZRET] [int] NULL,
+	[ZRET] [bit] NULL,
 	[ZOP] [bigint] NULL
 ) ON [PRIMARY];

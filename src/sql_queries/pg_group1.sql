@@ -39,7 +39,7 @@ select
 	cast(sum(BASE) as numeric(18,4)) ZB_SUM,
 	cast(sum(BASE * (1.0 + coalesce(B_VAT, 0) / 100.0)) / nullif(sum(N_MAT), 0) as numeric(18, 4)) ZBV_PRICE,
 	cast(sum(BASE) / sum(N_MAT) as numeric(18,4)) ZB_PRICE,
-	cast(sum(N_SUM) / (sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT))) - 1 as numeric(18,4)) ZVAT,
+	cast(sum(N_SUM) / (sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT))) - 1 as numeric(5,2)) ZVAT,
 	cast(sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE) as numeric(18,4)) ZGROSSIN,
 	cast(sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE) / nullif(sum(N_SUM - N_SUM * R_VAT /(100 + R_VAT)),0) as numeric(18, 4)) ZGROSSIN_P,
 	cast((sum(N_SUM - N_SUM * R_VAT /(100.0 + R_VAT) - BASE)) / sum(BASE) as numeric(18, 4)) ZMARKUP,

@@ -13,7 +13,11 @@ import re
 from utils.maps.inputsizing import SQL_TYPE_MAP
 
 DDL_COL_RE = re.compile(
-    r"^\s*(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s+(?P<type>[A-Za-z_]+)(?:\s*\(\s*(?P<params>[^)]+)\s*\))?",
+    r"^\s*"
+    r"(?:\[(?P<name>[^\]]+)\]|(?P<name_plain>[A-Za-z_][A-Za-z0-9_]*))"
+    r"\s+"
+    r"(?:\[(?P<type>[^\]]+)\]|(?P<type_plain>[A-Za-z_][A-Za-z0-9_]*))"
+    r"(?:\s*\(\s*(?P<params>[^)]+)\s*\))?",
     re.IGNORECASE,
 )
 
@@ -267,16 +271,22 @@ def _parse_column_line(line: str) -> dict | None:
     if not match:
         return None
 
-    col_type = match.group("type").upper()
-    params_raw = match.group("params")
-    params = [p.strip() for p in params_raw.split(",")] if params_raw else []
+    groups = match.groupdict()
+    col_name = groups.get("name") or groups.get("name_plain")
+    col_type_raw = groups.get("type") or groups.get("type_plain")
+    if not col_name or not col_type_raw:
+        return None
 
+    col_type = col_type_raw.upper()
+    params_raw = groups.get("params")
+    params = [p.strip() for p in params_raw.split(",")] if params_raw else []
     size = prec = scale = None
-    if col_type in ("DECIMAL", "NUMERIC") and params:
+
+    if col_type in ("DECIMAL", "NUMERIC", "INT") and params:
         prec = int(params[0])
         scale = int(params[1]) if len(params) > 1 else 0
     elif params:
-        size = int(params[0])
+        size = -1 if params[0].upper() == "MAX" else int(params[0])
 
     return {
         "type": col_type,
@@ -284,18 +294,16 @@ def _parse_column_line(line: str) -> dict | None:
         "prec": prec,
         "scale": scale,
     }
-
 def parse_ddl_columns(ddl: str) -> list[dict]:
     start = ddl.find("(")
     end = ddl.rfind(")")
+    
     if start == -1 or end == -1 or end <= start:
         return []
-
     body = ddl[start + 1 : end]
     columns: list[dict] = []
 
     skip_depth = 0 
-
     for raw_line in body.splitlines():
         line = raw_line.strip()
         if not line:
@@ -338,7 +346,7 @@ def build_input_sizes(payload: list[dict]) -> list[tuple]:
     for col in payload:
         stype = col["type"]
         sql_type = SQL_TYPE_MAP[col["type"]]
-        if stype in ("DECIMAL", "NUMERIC"):
+        if stype in ("DECIMAL", "NUMERIC","INT"):
             sizes.append((sql_type, int(col["prec"]), int(col["scale"])))
         elif stype in ("VARCHAR", "NVARCHAR","CHAR"):
             sizes.append((sql_type, int(col["size"]), 0))
@@ -407,7 +415,7 @@ def parse_date_range(date_str: str, odinass: bool = True) -> tuple[datetime | da
     # to 2: add, fill & use json
     date_str = date_str.strip()
     parts = [p.strip() for p in date_str.split('-')]
-    
+    print(f'parts:{parts}')
     if '-' not in date_str:
         start = datetime.strptime(date_str, '%Y%m%d')
         end = start.replace(hour=23, minute=59, second=59)

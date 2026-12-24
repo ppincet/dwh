@@ -9,4 +9,5 @@ SQL_TYPE_MAP = {
     "DATETIME2": getattr(pyodbc, "SQL_SS_TIMESTAMP2", pyodbc.SQL_TYPE_TIMESTAMP),
     "TINYINT": pyodbc.SQL_TINYINT,
     "CHAR": pyodbc.SQL_CHAR,
+    "BIT": pyodbc.SQL_BIT
 }

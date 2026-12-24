@@ -54,8 +54,7 @@ def perform_global():
 @persist_audit_trail
 @process_task('MANUAL FACT')
 def manual(period:str, src: str):
-    print(common.parse_date_range(period))
-    print(src)
+    print(common.parse_date_range(period, src))
 @persist_audit_trail
 @process_task('update refs')
 def update_refs():
@@ -124,7 +123,7 @@ def upload_lsf_ft(period_from: str, period_to: str):
 
 @persist_audit_trail
 @process_task('ETL PROC')
-def start_etl(lg_lvl) -> None:
+def start_etl() -> None:
     session = session_container.get()
     try:
         common.add_log(session, 'start etl', 'enter etl')
@@ -132,8 +131,8 @@ def start_etl(lg_lvl) -> None:
         # update_refs()
         # result = upload_docs()
         # result = get_fact_table()
-        # upload_lsf_ft('2026-11-01', '2026-11-01')
-        common.get_current_period()
+        upload_lsf_ft('2026-11-01', '2026-11-01')
+        # common.get_current_period()
         #result = check_updates()
         
         common.add_log(session, 'done etl', 'done etl', SUCCESS)

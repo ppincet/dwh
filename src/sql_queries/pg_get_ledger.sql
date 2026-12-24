@@ -2,7 +2,7 @@
  select 
 		s.key0 DS,
     	ssku.key0 SID,
-		ssku.barcode_idbarcode_sku BARC,  
+		--ssku.barcode_idbarcode_sku BARC,  
 		-- cast(DS as character varying(20)) || '-' || cast(SID as character varying(20)) SYNT,
 		-- l.saleledger_quantity_saleledger N_MAT,
 		cast(lb.saleledger_cost_saleledger_batch as numeric(18,4)) N_MAT,
@@ -24,6 +24,7 @@
 				then 580 
 				else 581
 			end as bigint) OP,
+		0 income,
       	0 idx,
 		lb.key1,
     	l.key0
@@ -83,8 +84,8 @@ SELECT
 			prid.PurchaseReturn_invoiceSum_invoiceDetail, 
 			pid.Purchase_invoiceSum_invoiceDetail) 
 				 invoice_sum,
-    sale_barc.Barcode_UOM_Barcode AS sale_UOM,
-	ssku.barcode_idbarcode_sku barcode,
+    --sale_barc.Barcode_UOM_Barcode AS sale_UOM,
+	--ssku.barcode_idbarcode_sku barcode,
 	b.stock_cost_batch m_price,
 	lb.key1,
 	l.key0
@@ -141,7 +142,7 @@ sku_main_chunk as (
 	select
 		mc.ds ZDS,
 		mc.sid ZSID,
-		barcode ZARC,
+		--barcode ZARC,
 		n_mat ZMAT,
 		netw ZNETW,
 		grossw ZGROSSW,

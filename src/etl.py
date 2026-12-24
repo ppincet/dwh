@@ -168,7 +168,8 @@ def init(
     '''
         system init
     '''
-    process.perform_global()
+    process.start_etl()
+    # process.perform_global()
     # else:
     #     refs = []
     #     views = []

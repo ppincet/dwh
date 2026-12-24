@@ -721,15 +721,16 @@ def upload_core(payload) -> int:
     add_log(session, 'populate fact stg', 'finish')
     return total_rows
 
-def upload_ft(d_from: date, d_to: date, idx : int):
+def upload_ft(period_from: str, period_to: str, idx : int):
+    input_sizes = build_input_sizes(parse_ddl_columns(get_sql_statements('create_ft.sql')[1]))
     upd_cp = cp_struct.copy()
     session = session_container.get()
     add_log(session, 'upload', 'start')
     batch_n = 0
     # d_from = datetime.strptime(period_from, '%Y-%m-%d')
     # d_to = datetime.strptime(period_to, '%Y-%m-%d')
-    # d_from = date.fromisoformat(period_from)
-    # d_to = date.fromisoformat(period_to)
+    d_from = date.fromisoformat(period_from)
+    d_to = date.fromisoformat(period_to)
     # try: 
     with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         # src_cur.fast_executemany = True
@@ -791,7 +792,7 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
     d_from = date.fromisoformat(period_from)
     d_to = date.fromisoformat(period_to)
     suffix = "1" if history else ""
-    # ! src equals dst !
+    # !!! src equals dst !!!
     with get_system_cursors('dst', SYS_BOTH) as (src_cur, dst_cur):
         cp = get_or_create_checkpoint(dst_cur, 
                                         'ZFACTLSF-GROUP', 
@@ -802,47 +803,61 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
         count = 0
         add_log(session,'upload', 'start create idx')
         add_tempdb_log(None, 'before create idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
+        print('start group')
+        # dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
+        print('idx done')
         add_log(session,'upload', 'end create idx')
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
         delete = get_sql_statements(f'pg_group{suffix}.sql')[2]
         select = get_sql_statements(f'pg_group{suffix}.sql')[0]
         insert = get_sql_statements(f'pg_group{suffix}.sql')[1]
+        dst_cur.fast_executemany = True
+        input_sizes = build_input_sizes(parse_ddl_columns(get_sql_statements('create_ft.sql')[1]))
+        # print(input_sizes)
+        # dst_cur.setinputsizes(input_sizes)
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
-            add_tempdb_log(current_date, 'group batch begin', guid, dst_cur)
-            dst_cur.execute(delete, (current_date,))
+            add_tempdb_log(current_date, 'group batch begin', guid, src_cur)
+            # src_cur.execute(delete, (current_date,))
+            # src_cur.commit()
+            print('before select')
             src_cur.execute(select, (current_date,))
+            print('inside group')
             while True:
+                print('inside while')
                 start_time = time.perf_counter()
                 has_rows = False
                 batch_rows = 0
                 for chunk in get_data_chunks(src_cur, 150000):
                     has_rows = True
+                    batch_rows += len(chunk)
                     dst_cur.executemany(insert, chunk)
+                    print(len(chunk))
+                    print(batch_rows)
                     add_metric(session, 
                                 'group batch',
                                 {
                                     "duration": round(time.perf_counter() - start_time, 2),
-                                    "batch_size" : round(get_object_size_mb(rows), 2),
+                                    "batch_size" : round(get_object_size_mb(chunk), 2),
                                     "rows": len(chunk)
                                 })
-                
-            add_tempdb_log(current_date, 'group batch end', guid, dst_cur)
-            total_rows += dst_cur.rowcount
-            upd_cp['total_rows'] = total_rows
-            upd_cp['last_day'] = current_date
-            upd_cp['status'] = 'IN_PROGRESS'
-            update_checkpoint(dst_cur,  upd_cp)
-            current_date = next_date
-            dst_cur.commit()
+                if not has_rows: break
+                # add_tempdb_log(current_date, 'group batch end', guid, src_cur)
+                total_rows += batch_rows
+                upd_cp['total_rows'] = total_rows
+                upd_cp['last_day'] = current_date
+                upd_cp['status'] = 'IN_PROGRESS'
+                update_checkpoint(dst_cur,  upd_cp)
+                current_date = next_date
+                dst_cur.commit()
+
         upd_cp['total_rows'] = total_rows
         upd_cp['last_day'] = None
         upd_cp['status'] = 'SUCCESS'
         update_checkpoint(dst_cur,  upd_cp)
-        add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
+        # add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements(f'lsf_idx{suffix}.sql')[0])
-        add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
+        # add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
         add_log(session,'upload', 'end drop idx')
         add_log(session, 'upload', 'finish grouping')
 def prepare_group(history: bool = False):
@@ -851,20 +866,22 @@ def prepare_group(history: bool = False):
     guid = str(uuid.uuid4())
     suffix = "1" if history else ""
     sql_stmnt = f'lsf_idx{suffix}.sql'
+    print('prepare group')
     with get_system_cursors('src_lsf', SYS_BOTH) as (_, dst_cur):
         add_tempdb_log(None, 'before create clust idx', guid, dst_cur)
-        dst_cur.execute(get_sql_statements(sql_stmnt)[2])
+        # dst_cur.execute(get_sql_statements(sql_stmnt)[2])
         add_tempdb_log(None, 'after create clust idx', guid, dst_cur)
         dst_cur.execute(get_sql_statements(sql_stmnt)[1])
         add_tempdb_log(None, 'after create nonclust idx', guid, dst_cur)
         if not history:
             dst_cur.execute('truncate table ZLSF_FACT')
-
+        print('prepare group done')
 def prepare_upload():
     session =  session_container.get()
     add_log(session, 'upload', 'prepare')
     with get_system_cursors('src_lsf', 2) as (_, dst_cur):
         dst_cur.execute(get_sql_statements('prepare.sql')[0])
+    print('done prepare upload')
 #endregion
 
 #region tst
