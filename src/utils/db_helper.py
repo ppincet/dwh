@@ -803,28 +803,21 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
         count = 0
         add_log(session,'upload', 'start create idx')
         add_tempdb_log(None, 'before create idx', guid, dst_cur)
-        print('start group')
-        # dst_cur.execute(get_sql_statements('lsf_idx.sql')[2])
-        print('idx done')
         add_log(session,'upload', 'end create idx')
         add_tempdb_log(None, 'after create idx', guid, dst_cur)
         delete = get_sql_statements(f'pg_group{suffix}.sql')[2]
         select = get_sql_statements(f'pg_group{suffix}.sql')[0]
         insert = get_sql_statements(f'pg_group{suffix}.sql')[1]
         dst_cur.fast_executemany = True
-        input_sizes = build_input_sizes(parse_ddl_columns(get_sql_statements('create_ft.sql')[1]))
-        # print(input_sizes)
-        # dst_cur.setinputsizes(input_sizes)
+        # input_sizes = build_input_sizes(parse_ddl_columns(get_sql_statements('create_ft.sql')[1]))
+        
         while current_date <= d_to:
             next_date = current_date + timedelta(days=1)
             add_tempdb_log(current_date, 'group batch begin', guid, src_cur)
-            # src_cur.execute(delete, (current_date,))
-            # src_cur.commit()
-            print('before select')
+            src_cur.execute(delete, (current_date,))
+            src_cur.commit()
             src_cur.execute(select, (current_date,))
-            print('inside group')
             while True:
-                print('inside while')
                 start_time = time.perf_counter()
                 has_rows = False
                 batch_rows = 0
@@ -833,7 +826,6 @@ def group(period_from: str, period_to: str, history : bool = False) -> None :
                     batch_rows += len(chunk)
                     dst_cur.executemany(insert, chunk)
                     print(len(chunk))
-                    print(batch_rows)
                     add_metric(session, 
                                 'group batch',
                                 {
